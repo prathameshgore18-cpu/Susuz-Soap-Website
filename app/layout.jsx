@@ -7,6 +7,10 @@ const sans = Jost({ subsets: ["latin"], weight: ["300", "400", "500", "600"], va
 const deva = Tiro_Devanagari_Marathi({ subsets: ["devanagari"], weight: "400", variable: "--font-deva", display: "swap" });
 
 export const metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
+  ),
   title: "SASUZ | Luxury Ayurvedic Soaps, Hair Care & Gift Hampers by Dr. Pranjal",
   description:
     "Handmade Ayurvedic soaps, hair care and festive hampers by Dr. Pranjal. Shop Hiranya Tejas (Swarna Bhasma), Rupa Veda (Kesar & Chandan), Sama Prabha (Even Toner) and Veda Clear (Anti-Acne). Order on WhatsApp.",
@@ -14,8 +18,16 @@ export const metadata = {
   openGraph: {
     title: "SASUZ | Ayurvedic Care by Dr. Pranjal",
     description: "Luxury handmade Ayurvedic soaps, hair care and gift hampers. Order on WhatsApp.",
-    images: ["/images/products/rupaveda.webp"],
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "SASUZ — Two women. One support. Infinite strength." }],
     type: "website",
+    siteName: "SASUZ",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SASUZ | Ayurvedic Care by Dr. Pranjal",
+    description: "Luxury handmade Ayurvedic soaps, hair care and gift hampers. Order on WhatsApp.",
+    images: ["/og-image.jpg"],
   },
 };
 
