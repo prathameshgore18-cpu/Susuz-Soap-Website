@@ -12,6 +12,6 @@ export async function POST(req) {
     return NextResponse.json({ ok: false, error: result.error }, { status: 401 });
   }
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(COOKIE, createSession(result.email), cookieOptions);
+  res.cookies.set(COOKIE, createSession(result.email, result.key), cookieOptions);
   return res;
 }
