@@ -91,3 +91,4 @@ run `push-to-github.bat` to publish them. Changes made in the online admin panel
 before every push, so they are never overwritten.
 
 _Admin saving uses the `GITHUB_TOKEN` setting in Vercel. After adding or changing it, a new deployment is needed (push or Redeploy)._
+_Setup check: the red box in the admin panel shows whether the live site can see GITHUB_TOKEN._
