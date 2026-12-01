@@ -368,20 +368,6 @@
       "hidden": false
     },
     {
-      "id": "gore",
-      "name": "Gore",
-      "category": "soap",
-      "theme": "leaf",
-      "price": 33,
-      "size": "100 g",
-      "images": [
-        "/images/uploads/product-mx52wmos56.webp"
-      ],
-      "ingredients": [],
-      "benefits": [],
-      "hidden": false
-    },
-    {
       "id": "hair-oil",
       "name": "Anti Hair Fall Oil",
       "local": "केश तेल",
