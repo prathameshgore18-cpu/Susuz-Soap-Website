@@ -65,7 +65,7 @@ export default function AdminApp({ email }) {
       setCatalog(data.catalog);
       setPending({});
       setDirty(false);
-      setState({ loading: false, version: data.version, mode: data.mode, repo: data.repo, branch: data.branch });
+      setState({ loading: false, version: data.version, mode: data.mode, repo: data.repo, branch: data.branch, setup: data.setup });
     } catch (e) {
       setState({ loading: false, error: e.message || "Could not load products." });
     }
@@ -235,6 +235,17 @@ export default function AdminApp({ email }) {
             <li>In Vercel → your project → Settings → Environment Variables, add <code>GITHUB_TOKEN</code> = that token.</li>
             <li>Vercel → Deployments → ⋯ → <b>Redeploy</b>. Then reload this page — this red box disappears.</li>
           </ol>
+          {state.setup && (
+            <p className="adm-diag">
+              What this website sees right now: environment <b>{state.setup.env}</b>
+              {state.setup.commit && <> · version <b>{state.setup.commit}</b></>}
+              {" · "}GITHUB_TOKEN <b>{state.setup.tokenFound ? "found" : "NOT found"}</b>
+              {state.setup.similar?.length > 0
+                ? <> · similar settings: {state.setup.similar.map((n) => <code key={n}>{JSON.stringify(n)}</code>)}</>
+                : <> · no similar settings found</>}
+              {state.setup.env !== "production" && state.setup.env !== "local" && <><br />You are on a <b>{state.setup.env}</b> address. Open the main address sasuz.vercel.app/admin instead.</>}
+            </p>
+          )}
         </div>
       )}
       {state.mode === "local" && <div className="adm-banner">Local mode — changes are saved to the files on this computer. Run <b>push-to-github.bat</b> to publish them.</div>}

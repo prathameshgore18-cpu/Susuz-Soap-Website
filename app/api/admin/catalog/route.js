@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdmin } from "@/lib/admin/auth";
-import { readCatalog, writeCatalog, storageMode, ConflictError, REPO, BRANCH } from "@/lib/admin/store";
+import { readCatalog, writeCatalog, storageMode, setupInfo, ConflictError, REPO, BRANCH } from "@/lib/admin/store";
 import { cleanCatalog, cleanFiles } from "@/lib/admin/validate";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export async function GET() {
   if (!admin) return deny();
   try {
     const { catalog, version } = await readCatalog();
-    return NextResponse.json({ ok: true, catalog, version, mode: storageMode(), repo: REPO, branch: BRANCH, admin });
+    return NextResponse.json({ ok: true, catalog, version, mode: storageMode(), repo: REPO, branch: BRANCH, admin, setup: setupInfo() });
   } catch (e) {
     return NextResponse.json({ ok: false, error: e.message }, { status: 500 });
   }
