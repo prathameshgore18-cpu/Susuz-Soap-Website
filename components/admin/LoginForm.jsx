@@ -15,7 +15,7 @@ export default function LoginForm() {
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+      const res = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim(), password }) });
       const data = await res.json();
       if (data.ok) window.location.href = "/admin";
       else setError(data.error || "Login failed.");
@@ -32,12 +32,12 @@ export default function LoginForm() {
         <h1>Admin login</h1>
         <label className="adm-field">
           <span>Email</span>
-          <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input type="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label className="adm-field">
           <span>Password</span>
           <div className="adm-pass">
-            <input type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <input type={show ? "text" : "password"} autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={password} onChange={(e) => setPassword(e.target.value)} required />
             <button type="button" onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button>
           </div>
         </label>
