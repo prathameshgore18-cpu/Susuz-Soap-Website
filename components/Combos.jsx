@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "./SmartImage";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { byId, COMBO_SOAPS, LUX_PACKS, FIXED_COMBOS, COMBO_BANNERS } from "@/lib/data";
 import { money } from "@/lib/utils";
 import { Reveal } from "./ui";
@@ -18,28 +18,53 @@ const prefill = (n) => {
 
 /* Auto-rotating combo offer posters with a gold "flash" sweep */
 function ComboBanners() {
+  const rowRef = useRef(null);
   const [i, setI] = useState(0);
+  const touched = useRef(false);
+
+  // phones: banners are a swipeable row — keep the dots in sync and gently auto-advance
   useEffect(() => {
-    if (COMBO_BANNERS.length < 2) return;
-    const t = setInterval(() => setI((n) => (n + 1) % COMBO_BANNERS.length), 4200);
-    return () => clearInterval(t);
+    const row = rowRef.current;
+    if (!row || COMBO_BANNERS.length < 2) return;
+    const onScroll = () => {
+      const w = row.firstElementChild?.getBoundingClientRect().width || 1;
+      setI(Math.round(row.scrollLeft / w));
+    };
+    const stop = () => { touched.current = true; };
+    row.addEventListener("scroll", onScroll, { passive: true });
+    row.addEventListener("pointerdown", stop);
+    row.addEventListener("touchstart", stop, { passive: true });
+    const t = setInterval(() => {
+      if (touched.current || row.scrollWidth <= row.clientWidth + 4) return; // desktop shows all banners
+      const w = row.firstElementChild.getBoundingClientRect().width;
+      const next = (Math.round(row.scrollLeft / w) + 1) % COMBO_BANNERS.length;
+      row.scrollTo({ left: next * w, behavior: "smooth" });
+    }, 4500);
+    return () => { row.removeEventListener("scroll", onScroll); row.removeEventListener("pointerdown", stop); row.removeEventListener("touchstart", stop); clearInterval(t); };
   }, []);
+
   if (!COMBO_BANNERS.length) return null;
+  const go = (n) => {
+    touched.current = true;
+    const row = rowRef.current;
+    const w = row?.firstElementChild?.getBoundingClientRect().width || 0;
+    row?.scrollTo({ left: n * w, behavior: "smooth" });
+  };
   return (
-    <div className="cbanner">
-      <a href="#combo-picker" className="cbanner__stage" aria-label="See combo offers">
+    <div className={`cbanner ${COMBO_BANNERS.length === 1 ? "cbanner--single" : ""}`}>
+      <div className="cbanner__row" ref={rowRef}>
         {COMBO_BANNERS.map((src, n) => (
-          <div key={src} className={`cbanner__slide ${n === i ? "is-active" : ""}`}>
-            <Image src={src} alt={`SASUZ combo offer ${n + 1}`} fill sizes="(max-width: 900px) 100vw, 1100px" style={{ objectFit: "contain" }} priority={n === 0} />
-          </div>
+          <a key={src} href="#combo-picker" className="cbanner__card" aria-label={`Combo offer ${n + 1} – choose your soaps`}>
+            <Image src={src} alt={`SASUZ combo offer ${n + 1}`} fill sizes="(max-width: 700px) 86vw, 540px" style={{ objectFit: "cover" }} priority={n === 0} />
+            <span className="cbanner__flash" style={{ animationDelay: `${n * 1.6}s` }} aria-hidden="true" />
+            {n === 0 && <span className="cbanner__tag">Limited offer</span>}
+          </a>
         ))}
-        <span className="cbanner__flash" aria-hidden="true" />
-        <span className="cbanner__tag">Limited offer</span>
-      </a>
+      </div>
       {COMBO_BANNERS.length > 1 && (
         <div className="cbanner__dots">
           {COMBO_BANNERS.map((src, n) => (
-            <button key={src} aria-label={`Show offer ${n + 1}`} className={n === i ? "is-active" : ""} onClick={() => setI(n)} />
+            <button key={src} aria-label={`Show offer ${n + 1}`} className={n === i ? "is-active" : ""} onClick={() => go(n)} />
           ))}
         </div>
       )}

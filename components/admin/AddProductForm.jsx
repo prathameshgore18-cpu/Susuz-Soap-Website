@@ -24,7 +24,7 @@ const BADGES = ["", "New", "Bestseller", "Limited edition"];
 
 const EMPTY = { name: "", category: "", price: "", size: "", images: [], short: "", benefits: [], ingredients: [], tagline: "", badge: "", howToUse: "", local: "", show: true };
 
-export default function AddProductForm({ existingNames, addPhoto, forgetPhotos, onAdd, onClose }) {
+export default function AddProductForm({ readonly, existingNames, addPhoto, forgetPhotos, onAdd, onClose }) {
   const [f, setF] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -126,6 +126,11 @@ export default function AddProductForm({ existingNames, addPhoto, forgetPhotos, 
         </div>
 
         <div className="adm-modal__body" ref={bodyRef}>
+          {readonly && (
+            <p className="adm-banner adm-banner--stop adm-banner--inline">
+              Saving is switched off on the live website, so this product will not go live yet. See the red box on the main page for the one-time setup.
+            </p>
+          )}
           <div className="adm-add">
             <div className="adm-add__form">
               {/* 1 — photos */}

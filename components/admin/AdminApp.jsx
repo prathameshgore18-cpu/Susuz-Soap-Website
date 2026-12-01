@@ -176,7 +176,9 @@ export default function AdminApp({ email }) {
     setSearch("");
     setCatFilter("all");
     setFlashId(id);
-    setNotice({ type: "info", text: `“${data.name}” added. Press “Save & publish” to put it on the website.` });
+    setNotice(state.mode === "readonly"
+      ? { type: "error", text: `“${data.name}” added here, but it can't go live: saving is switched off (see the red box at the top).` }
+      : { type: "info", text: `“${data.name}” added. Press “Save & publish” to put it on the website.` });
     setTimeout(() => document.getElementById(`row-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
     setTimeout(() => setFlashId((f) => (f === id ? null : f)), 3500);
   };
@@ -225,8 +227,14 @@ export default function AdminApp({ email }) {
       </header>
 
       {state.mode === "readonly" && (
-        <div className="adm-banner adm-banner--warn">
-          Saving is not set up yet on the live website. Add <code>GITHUB_TOKEN</code> in Vercel → Settings → Environment Variables (see README), then redeploy.
+        <div className="adm-banner adm-banner--stop">
+          <b>Saving is switched off on the live website.</b> You can try changes here, but they will NOT appear on the website
+          until saving is set up (one time only):
+          <ol>
+            <li>On GitHub, create a fine-grained token for the <code>Susuz-Soap-Website</code> repo with <b>Contents: Read and write</b>.</li>
+            <li>In Vercel → your project → Settings → Environment Variables, add <code>GITHUB_TOKEN</code> = that token.</li>
+            <li>Vercel → Deployments → ⋯ → <b>Redeploy</b>. Then reload this page — this red box disappears.</li>
+          </ol>
         </div>
       )}
       {state.mode === "local" && <div className="adm-banner">Local mode — changes are saved to the files on this computer. Run <b>push-to-github.bat</b> to publish them.</div>}
@@ -284,6 +292,7 @@ export default function AdminApp({ email }) {
 
       {adding && (
         <AddProductForm
+          readonly={state.mode === "readonly"}
           existingNames={products.map((p) => p.name.trim().toLowerCase())}
           addPhoto={addPhoto}
           forgetPhotos={forgetPhotos}
@@ -310,6 +319,8 @@ export default function AdminApp({ email }) {
             <span className={`adm-note adm-note--${notice.type}`}>
               {notice.text} {notice.conflict && <button className="adm-link" onClick={load}>Reload</button>}
             </span>
+          ) : dirty && state.mode === "readonly" ? (
+            <span className="adm-note adm-note--error">Not saved — saving is switched off on the live website (see the red box at the top)</span>
           ) : dirty ? (
             <span className="adm-note">You have unsaved changes{unsavedPhotos ? ` · ${unsavedPhotos} new photo(s)` : ""}</span>
           ) : (
