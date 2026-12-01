@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "./SmartImage";
 import { useEffect, useState } from "react";
 import { LUXURY } from "@/lib/data";
 import { Price, AddButton } from "./ui";
@@ -10,10 +10,10 @@ export default function Hero() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const { setQuickView } = useCart();
-  const p = LUXURY[i];
+  const p = LUXURY[i] || LUXURY[0];
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || LUXURY.length < 2) return;
     const t = setInterval(() => setI((n) => (n + 1) % LUXURY.length), 4500);
     return () => clearInterval(t);
   }, [paused]);
@@ -52,18 +52,18 @@ export default function Hero() {
                 aria-label={`View ${x.name}`}
                 tabIndex={n === i ? 0 : -1}
               >
-                <Image src={x.images[0]} alt={`${x.name} soap by Sasuz`} fill sizes="(max-width: 900px) 90vw, 520px" priority={n === 0} style={{ objectFit: "cover" }} />
+                <Image src={x.images[0] || "/og-image.jpg"} alt={`${x.name} soap by Sasuz`} fill sizes="(max-width: 900px) 90vw, 520px" priority={n === 0} style={{ objectFit: "cover" }} />
               </button>
             ))}
           </div>
-          <div className="spot__card" key={p.id}>
+          {p && <div className="spot__card" key={p.id}>
             <div>
               <span className="spot__tag">{p.tagline}</span>
               <h3>{p.name}</h3>
               <Price p={p} />
             </div>
             <AddButton id={p.id} className="btn btn--maroon btn--sm">Add to cart</AddButton>
-          </div>
+          </div>}
           <div className="spot__dots" role="tablist" aria-label="Luxury soaps">
             {LUXURY.map((x, n) => (
               <button key={x.id} role="tab" aria-selected={n === i} aria-label={x.name} className={n === i ? "is-active" : ""} onClick={() => setI(n)}>

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "./SmartImage";
 import { useEffect, useRef, useState } from "react";
 import { REVIEWS } from "@/lib/data";
 import { waLink } from "@/lib/utils";

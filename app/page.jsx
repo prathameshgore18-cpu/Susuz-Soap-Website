@@ -12,10 +12,12 @@ import { GoldStory, HairRitual, Story, CollectionBanner } from "@/components/Fea
 import CartDrawer from "@/components/CartDrawer";
 import ProductModal from "@/components/ProductModal";
 import { Toast, MobileBar, FloatingWhatsApp } from "@/components/Extras";
+import StructuredData from "@/components/StructuredData";
 
 export default function Home() {
   return (
     <>
+      <StructuredData />
       <Header />
       <main>
         <Hero />

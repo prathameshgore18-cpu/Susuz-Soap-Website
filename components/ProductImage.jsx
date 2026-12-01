@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "./SmartImage";
 import { CAT_LABEL } from "@/lib/data";
 
 /* Shows the product photo; if a product has no photo yet, shows a styled Sasuz pack. */

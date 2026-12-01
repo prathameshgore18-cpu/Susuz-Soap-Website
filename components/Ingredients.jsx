@@ -44,7 +44,7 @@ export default function Ingredients() {
             <p>{ing.text}</p>
             <p className="meta-label">Find it in</p>
             <div className="ing__found">
-              {ing.in.map((id) => (
+              {ing.in.filter((id) => byId[id]).map((id) => (
                 <button key={id} onClick={() => setQuickView(id)}>{byId[id].name} →</button>
               ))}
             </div>

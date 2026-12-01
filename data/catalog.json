@@ -1,0 +1,605 @@
+{
+  "products": [
+    {
+      "id": "hiranya-tejas",
+      "name": "Hiranya Tejas",
+      "local": "हिरण्य तेज",
+      "category": "premium",
+      "theme": "gold",
+      "tagline": "Premium luxury soap · Swarna Bhasma",
+      "short": "Our most premium bar. Golden glow. Timeless you.",
+      "price": 349,
+      "size": "100 g",
+      "badge": "Premium Luxury",
+      "images": [
+        "/images/products/hiranya-tejas.webp",
+        "/images/gallery/suvarna-bhasma.webp"
+      ],
+      "bestFor": [
+        "Mature skin",
+        "Dull, tired skin",
+        "A luxurious daily ritual"
+      ],
+      "ingredients": [
+        "Swarna Bhasma (Gold)",
+        "Red Wine Soap Base",
+        "Herbal extracts"
+      ],
+      "benefits": [
+        "Rejuvenates & revitalises skin",
+        "Brightens the complexion",
+        "Helps skin feel firmer",
+        "Deep, lasting nourishment"
+      ],
+      "freeFrom": [
+        "Sulphate free",
+        "Paraben free",
+        "No artificial colour",
+        "Less foam, more natural"
+      ],
+      "story": "In Ayurveda, gold (Swarna) is revered as Rasayana — the ultimate rejuvenator. Hiranya Tejas blends a tiny, carefully measured amount of Suvarna Bhasma into a red wine soap base for a golden, radiant glow.",
+      "howToUse": "Wet skin, work up a gentle lather, massage in circles for 30–60 seconds and rinse. Use daily. Keep the bar dry between uses.",
+      "hidden": false
+    },
+    {
+      "id": "rupaveda",
+      "name": "Rupa Veda",
+      "local": "रूपवेद",
+      "category": "luxury",
+      "theme": "saffron",
+      "tagline": "Kesar & Chandan",
+      "short": "For a radiant, glowing complexion",
+      "price": 179,
+      "size": "100 g",
+      "badge": "Bestseller",
+      "images": [
+        "/images/products/rupaveda.webp",
+        "/images/gallery/rupaveda-label.webp"
+      ],
+      "bestFor": [
+        "Dull skin",
+        "Festive glow",
+        "Oily & dry skin"
+      ],
+      "ingredients": [
+        "Kesar",
+        "Chandan",
+        "Kumkumadi Oil",
+        "Multani Mitti",
+        "Almond Oil",
+        "Vitamin E",
+        "Goat Milk base"
+      ],
+      "benefits": [
+        "Brightens skin",
+        "Nourishes skin",
+        "Evens skin tone",
+        "Makes skin soft & smooth"
+      ],
+      "freeFrom": [
+        "Paraben free",
+        "Sulphate free",
+        "Silicone free",
+        "Cruelty free"
+      ],
+      "story": "Made with real kesar and chandan with precious Kumkumadi oil in a creamy goat-milk base. Pureness of nature, pureness of your skin.",
+      "howToUse": "Apply on wet skin, gently massage to create a lather and rinse thoroughly. For best results, use daily.",
+      "hidden": false
+    },
+    {
+      "id": "samaprabha",
+      "name": "Sama Prabha",
+      "local": "समप्रभा",
+      "category": "luxury",
+      "theme": "almond",
+      "tagline": "Even Toner",
+      "short": "For dark spots, uneven tone & pigmentation",
+      "price": 159,
+      "size": "100 g",
+      "badge": "Customer favourite",
+      "images": [
+        "/images/products/samaprabha.webp",
+        "/images/gallery/samaprabha-label.webp"
+      ],
+      "bestFor": [
+        "Uneven skin tone",
+        "Dark spots & marks",
+        "Pigmentation"
+      ],
+      "ingredients": [
+        "Chandan",
+        "Lodhra",
+        "Manjishta",
+        "Yashtimadhu",
+        "Almond Oil",
+        "Vitamin E",
+        "Red Wine base"
+      ],
+      "benefits": [
+        "Brightens skin",
+        "Nourishes skin",
+        "Evens skin tone",
+        "Makes skin soft & smooth"
+      ],
+      "freeFrom": [
+        "Suitable for all skin types",
+        "For external use only"
+      ],
+      "story": "डार्क सर्कल्स और डार्क स्पॉट्स से परेशान? Lodhra, Manjishta and Yashtimadhu — Ayurveda's classic complexion herbs — come together in one gentle even-toner bar.",
+      "howToUse": "Apply on wet skin, gently massage to create a lather and rinse thoroughly. Use daily; changes in tone show with regular use over a few weeks.",
+      "hidden": false
+    },
+    {
+      "id": "vedaclear",
+      "name": "Veda Clear",
+      "local": "वेदक्लियर",
+      "category": "luxury",
+      "theme": "neem",
+      "tagline": "Anti-Acne",
+      "short": "For acne-prone & oily skin",
+      "price": 159,
+      "size": "100 g",
+      "badge": "Clear skin",
+      "images": [
+        "/images/products/vedaclear.webp",
+        "/images/gallery/vedaclear-label.webp"
+      ],
+      "bestFor": [
+        "Pimples & breakouts",
+        "Oily skin",
+        "Body acne"
+      ],
+      "ingredients": [
+        "Aloe Vera Gel base",
+        "Neem",
+        "Tulsi",
+        "Multani Mitti",
+        "Manjishta",
+        "Vitamin E",
+        "Goat Milk base"
+      ],
+      "benefits": [
+        "Gentle deep cleansing",
+        "Helps keep breakouts in check",
+        "Controls excess oil",
+        "Suitable for daily use"
+      ],
+      "freeFrom": [
+        "Paraben free",
+        "Sulphate free",
+        "Silicone free"
+      ],
+      "story": "Keep your skin clean and clear with the goodness of Ayurveda. Neem, tulsi and multani mitti in a soothing aloe-vera base.",
+      "howToUse": "Wet skin, gently massage with the soap and rinse well. Use daily, morning and night. Do not scrub active pimples.",
+      "hidden": false
+    },
+    {
+      "id": "neem-soap",
+      "name": "Neem Soap",
+      "local": "नीम",
+      "category": "soap",
+      "theme": "neem",
+      "tagline": "Purify & protect",
+      "short": "Purifies skin · Helps prevent breakouts · Cleanses gently",
+      "price": 99,
+      "size": "Bar",
+      "images": [
+        "/images/products/neem-soap-v3.webp"
+      ],
+      "benefits": [
+        "Purifies skin",
+        "Helps prevent breakouts",
+        "Cleanses gently"
+      ],
+      "ingredients": [
+        "Neem"
+      ],
+      "howToUse": "Use daily on wet skin, lather and rinse.",
+      "hidden": false
+    },
+    {
+      "id": "coffee-soap",
+      "name": "Coffee Soap",
+      "local": "कॉफी",
+      "category": "soap",
+      "theme": "coffee",
+      "tagline": "Wake-up fresh",
+      "short": "Exfoliates gently · Cleanses deeply · Revives dull skin",
+      "price": 99,
+      "size": "Bar",
+      "images": [
+        "/images/products/coffee-soap-v2.webp"
+      ],
+      "benefits": [
+        "Exfoliates gently",
+        "Cleanses deeply",
+        "Revives dull skin"
+      ],
+      "ingredients": [
+        "Coffee"
+      ],
+      "howToUse": "Massage gently on wet skin — great as a morning bath soap.",
+      "hidden": false
+    },
+    {
+      "id": "rose-soap",
+      "name": "Rose Soap",
+      "local": "गुलाब",
+      "category": "soap",
+      "theme": "rose",
+      "tagline": "Soft, rosy care",
+      "short": "Moisturises · Soothes · Revives natural glow",
+      "price": 99,
+      "size": "Bar",
+      "images": [
+        "/images/products/rose-soap-v2.webp"
+      ],
+      "benefits": [
+        "Moisturises skin",
+        "Soothes skin",
+        "Revives natural glow"
+      ],
+      "ingredients": [
+        "Rose"
+      ],
+      "howToUse": "Use daily on wet skin, lather and rinse.",
+      "hidden": false
+    },
+    {
+      "id": "aloe-vera-soap",
+      "name": "Aloe Vera Soap",
+      "local": "कोरफड",
+      "category": "soap",
+      "theme": "aloe",
+      "tagline": "Calm & moisturise",
+      "short": "Moisturises · Soothes irritation · All skin types",
+      "price": 99,
+      "size": "Bar",
+      "images": [
+        "/images/products/aloe-vera-soap-v2.webp"
+      ],
+      "benefits": [
+        "Moisturises skin",
+        "Soothes irritation",
+        "Suitable for all skin types"
+      ],
+      "ingredients": [
+        "Aloe Vera"
+      ],
+      "howToUse": "Ideal for dry or sensitive skin. Use daily.",
+      "hidden": false
+    },
+    {
+      "id": "dtan-soap",
+      "name": "D-Tan Soap",
+      "local": "डी-टॅन",
+      "category": "soap",
+      "theme": "orange",
+      "tagline": "Skin brightening soap",
+      "short": "Orange peel, oats, honey & coffee · Removes tan · Even-toned skin",
+      "price": 119,
+      "size": "Bar",
+      "images": [
+        "/images/products/dtan-soap-v2.webp"
+      ],
+      "benefits": [
+        "Cleanses deeply",
+        "Exfoliates gently",
+        "Helps remove tan",
+        "For brighter, even-toned skin"
+      ],
+      "ingredients": [
+        "Orange Peel",
+        "Oats",
+        "Honey",
+        "Coffee"
+      ],
+      "howToUse": "Use after sun exposure and daily for even-looking skin.",
+      "hidden": false
+    },
+    {
+      "id": "menthol-soap",
+      "name": "Menthol Soap",
+      "local": "मेंथॉल",
+      "category": "soap",
+      "theme": "mint",
+      "tagline": "Instant cooling",
+      "short": "Refreshes · Cools · Cleanses",
+      "price": 99,
+      "size": "Bar",
+      "images": [
+        "/images/products/menthol-soap-v2.webp"
+      ],
+      "benefits": [
+        "Refreshes",
+        "Cools",
+        "Cleanses"
+      ],
+      "ingredients": [
+        "Menthol",
+        "Mint"
+      ],
+      "howToUse": "Perfect for hot summer days and after workouts.",
+      "hidden": false
+    },
+    {
+      "id": "multani-soap",
+      "name": "Multani Mitti Soap",
+      "local": "मुलतानी माती",
+      "category": "soap",
+      "theme": "clay",
+      "tagline": "Oil control",
+      "short": "Absorbs excess oil · Deep cleanses · Refines skin texture",
+      "price": 99,
+      "size": "Bar",
+      "images": [
+        "/images/products/multani-soap-v2.webp"
+      ],
+      "benefits": [
+        "Absorbs excess oil",
+        "Deep cleanses",
+        "Refines skin texture"
+      ],
+      "ingredients": [
+        "Multani Mitti"
+      ],
+      "howToUse": "Use daily on wet skin, lather and rinse. Great for oily skin.",
+      "hidden": false
+    },
+    {
+      "id": "ubtan-soap",
+      "name": "Ubtan Soap",
+      "local": "उटणे",
+      "category": "soap",
+      "theme": "turmeric",
+      "tagline": "The festive bath",
+      "short": "Traditional ubtan goodness in a bar",
+      "price": 99,
+      "size": "Bar",
+      "images": [],
+      "benefits": [
+        "Traditional abhyanga-snan ritual",
+        "Fresh, bright-looking skin"
+      ],
+      "ingredients": [
+        "Traditional ubtan blend"
+      ],
+      "howToUse": "Use like a regular soap — lovely for the Diwali first bath.",
+      "hidden": false
+    },
+    {
+      "id": "hair-oil",
+      "name": "Anti Hair Fall Oil",
+      "local": "केश तेल",
+      "category": "hair",
+      "theme": "leaf",
+      "tagline": "Ayurvedic hair oil",
+      "short": "A nourishing blend of time-tested Ayurvedic herbs",
+      "price": 379,
+      "size": "100 ml",
+      "badge": "New launch",
+      "images": [
+        "/images/products/hair-oil.webp",
+        "/images/gallery/hair-oil-lifestyle.webp",
+        "/images/gallery/hair-oil-ingredients.webp",
+        "/images/gallery/hair-oil-navratri.webp"
+      ],
+      "ingredients": [
+        "Keshraj (Bhringraj)",
+        "Jaswand (Hibiscus)",
+        "Vatjata",
+        "Curry leaves",
+        "Bramhi",
+        "Yashti",
+        "Kumari",
+        "Amalaki"
+      ],
+      "benefits": [
+        "Helps reduce hair fall",
+        "Nourishes scalp and roots",
+        "Stronger, healthier-looking hair"
+      ],
+      "howToUse": "Massage into the scalp, leave for at least an hour or overnight, then wash with Sasuz Anti Hair Fall Shampoo.",
+      "hidden": false
+    },
+    {
+      "id": "shampoo",
+      "name": "Anti Hair Fall Shampoo",
+      "local": "शॅम्पू",
+      "category": "hair",
+      "theme": "blue",
+      "tagline": "Ayurvedic shampoo",
+      "short": "Strengthens roots · Reduces hair fall · Nourishes scalp",
+      "price": 280,
+      "size": "120 ml",
+      "images": [
+        "/images/products/shampoo.webp",
+        "/images/gallery/shampoo-label.webp"
+      ],
+      "ingredients": [
+        "Triphala",
+        "Ritha",
+        "Shikakai",
+        "Rice water",
+        "Kumari",
+        "Jaswand"
+      ],
+      "benefits": [
+        "Strengthens hair roots",
+        "Reduces hair fall",
+        "Nourishes scalp"
+      ],
+      "howToUse": "Take a small amount, apply to wet hair, gently massage into scalp and hair. Rinse thoroughly. Avoid contact with eyes.",
+      "hidden": false
+    },
+    {
+      "id": "neem-facewash",
+      "name": "Neem Face Wash",
+      "local": "नीम फेस वॉश",
+      "category": "skin",
+      "theme": "neem",
+      "tagline": "Neem & Tulsi",
+      "short": "Full size · Neem & tulsi · Helps control acne · Deeply cleanses",
+      "price": 159,
+      "size": "120 ml",
+      "images": [
+        "/images/products/neem-facewash.webp",
+        "/images/gallery/neem-facewash-label.webp"
+      ],
+      "ingredients": [
+        "Neem extract",
+        "Tulsi extract",
+        "Mild natural cleansers",
+        "Botanical extracts"
+      ],
+      "benefits": [
+        "Goodness of neem & tulsi",
+        "Helps control acne",
+        "Deeply cleanses skin"
+      ],
+      "howToUse": "Take a small amount, apply on wet face, massage gently in circular motions and rinse. Use twice daily. Avoid contact with eyes.",
+      "hidden": false
+    },
+    {
+      "id": "neem-facewash-mini",
+      "name": "Neem Face Wash Mini",
+      "local": "नीम फेस वॉश",
+      "category": "skin",
+      "theme": "neem",
+      "tagline": "Neem & Tulsi",
+      "short": "Travel size · Neem & tulsi · Helps control acne",
+      "price": 89,
+      "size": "60 ml",
+      "images": [
+        "/images/products/neem-facewash.webp",
+        "/images/gallery/neem-facewash-label.webp"
+      ],
+      "ingredients": [
+        "Neem extract",
+        "Tulsi extract",
+        "Mild natural cleansers",
+        "Botanical extracts"
+      ],
+      "benefits": [
+        "Goodness of neem & tulsi",
+        "Helps control acne",
+        "Deeply cleanses skin"
+      ],
+      "howToUse": "Take a small amount, apply on wet face, massage gently in circular motions and rinse. Use twice daily. Avoid contact with eyes.",
+      "hidden": false
+    },
+    {
+      "id": "lychee-lip-balm",
+      "name": "Lychee Lip Balm",
+      "local": "लिप बाम",
+      "category": "skin",
+      "theme": "rose",
+      "tagline": "Soft, juicy lips",
+      "short": "Everyday lip care with a lychee twist",
+      "price": 99,
+      "size": "Tin",
+      "images": [],
+      "benefits": [
+        "Keeps lips soft",
+        "Light lychee flavour"
+      ],
+      "ingredients": [
+        "Natural butters & oils"
+      ],
+      "howToUse": "Apply on lips whenever they feel dry.",
+      "hidden": false
+    },
+    {
+      "id": "lip-balm-stick",
+      "name": "Lip Balm Stick",
+      "local": "लिप बाम स्टिक",
+      "category": "skin",
+      "theme": "rose",
+      "tagline": "Soft lips on the go",
+      "short": "Easy-glide stick for everyday lip care",
+      "price": 89,
+      "size": "Stick",
+      "images": [],
+      "benefits": [
+        "Keeps lips soft",
+        "Pocket-friendly stick"
+      ],
+      "ingredients": [
+        "Natural butters & oils"
+      ],
+      "howToUse": "Swipe on lips whenever they feel dry.",
+      "hidden": false
+    },
+    {
+      "id": "festive-hamper",
+      "name": "Luxurious Festive Hamper",
+      "local": "भेट हॅम्पर",
+      "category": "hamper",
+      "theme": "maroon",
+      "tagline": "A perfect gift for Padwa",
+      "short": "Ubtan · Ubtan soap · Abhyanga oil · Diyas · Gift box",
+      "price": 649,
+      "size": "Gift box",
+      "badge": "Gift ready",
+      "images": [],
+      "benefits": [
+        "Traditional Ayurvedic care",
+        "Premium handcrafted products",
+        "Beautifully curated & gift-wrapped"
+      ],
+      "ingredients": [],
+      "howToUse": "Arrives gift-wrapped. Add a personal note at checkout.",
+      "hidden": false
+    }
+  ],
+  "luxPacks": [
+    {
+      "n": 2,
+      "price": 290,
+      "name": "Any 2 Luxury Soaps",
+      "short": "Luxury Duo"
+    },
+    {
+      "n": 3,
+      "price": 399,
+      "name": "Any 3 Luxury Soaps",
+      "short": "Luxury Trio",
+      "badge": "Best offer"
+    },
+    {
+      "n": 5,
+      "price": 650,
+      "name": "Family Pack — Any 5 Luxury Soaps",
+      "short": "Family Pack",
+      "badge": "Best value"
+    }
+  ],
+  "fixedCombos": [
+    {
+      "id": "hair-duo",
+      "name": "Hair Care Duo",
+      "items": [
+        "hair-oil",
+        "shampoo"
+      ],
+      "price": 599,
+      "desc": "Anti Hair Fall Oil + Anti Hair Fall Shampoo",
+      "image": "/images/gallery/hair-oil-lifestyle.webp"
+    },
+    {
+      "id": "face-care",
+      "name": "Face Care Combo",
+      "items": [
+        "neem-facewash",
+        "neem-soap"
+      ],
+      "price": 249,
+      "desc": "Neem Face Wash + Neem Soap",
+      "image": "/images/products/neem-facewash.webp"
+    }
+  ],
+  "comboBanners": [
+    "/images/gallery/combo-offer-2.webp",
+    "/images/gallery/combo-offer-1.webp"
+  ]
+}

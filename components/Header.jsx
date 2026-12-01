@@ -1,15 +1,17 @@
 "use client";
 
-import Image from "next/image";
+import Image from "./SmartImage";
 import { useEffect, useState } from "react";
 import { useCart } from "./CartProvider";
-import { SITE } from "@/lib/data";
+import { SITE, LUX_PACKS } from "@/lib/data";
 
+const packMsg = LUX_PACKS.filter((p) => p.n < 5).map((p) => `Any ${p.n} luxury soaps ₹${p.price}`).join(" · ");
+const family = LUX_PACKS.find((p) => p.n >= 5);
 const MESSAGES = [
-  "🌿 Handmade in small batches by Dr. Pranjal",
-  "✨ Any 2 luxury soaps ₹299 · Any 3 for ₹449",
-  "👨‍👩‍👧 Family Pack — any 5 luxury soaps for just ₹659",
-  "🎁 Custom hampers for weddings, festivals & corporate gifting",
+  "Handmade in small batches by Dr. Pranjal",
+  ...(packMsg ? [packMsg] : []),
+  ...(family ? [`Family Pack — any ${family.n} luxury soaps for just ₹${family.price}`] : []),
+  "Custom hampers for weddings, festivals & corporate gifting",
 ];
 
 const LINKS = [

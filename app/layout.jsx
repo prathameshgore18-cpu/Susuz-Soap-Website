@@ -1,27 +1,45 @@
 import { Cormorant_Garamond, Jost, Tiro_Devanagari_Marathi } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
+import { SITE } from "@/lib/data";
 
 const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
 const sans = Jost({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-sans", display: "swap" });
-const deva = Tiro_Devanagari_Marathi({ subsets: ["devanagari"], weight: "400", variable: "--font-deva", display: "swap" });
+const deva = Tiro_Devanagari_Marathi({ subsets: ["devanagari"], weight: "400", variable: "--font-deva", display: "swap", preload: false });
+
+const TITLE = "SASUZ | Handmade Ayurvedic Soaps, Hair Oil & Gift Hampers by Dr. Pranjal";
+const DESCRIPTION =
+  "Shop handmade Ayurvedic soaps by Dr. Pranjal — Hiranya Tejas (Swarna Bhasma), Rupa Veda (Kesar & Chandan), Sama Prabha (Even Toner), Veda Clear (Anti-Acne), neem, coffee & D-tan soaps, anti hair fall oil & shampoo and festive gift hampers. Combo offers. Order on WhatsApp.";
 
 export const metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ||
-      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
-  ),
-  title: "SASUZ | Luxury Ayurvedic Soaps, Hair Care & Gift Hampers by Dr. Pranjal",
-  description:
-    "Handmade Ayurvedic soaps, hair care and festive hampers by Dr. Pranjal. Shop Hiranya Tejas (Swarna Bhasma), Rupa Veda (Kesar & Chandan), Sama Prabha (Even Toner) and Veda Clear (Anti-Acne). Order on WhatsApp.",
-  keywords: ["Ayurvedic soap", "handmade soap", "Kesar Chandan soap", "Swarna Bhasma soap", "anti acne soap", "Sasuz", "Dr. Pranjal"],
+  metadataBase: new URL(SITE.url),
+  title: { default: TITLE, template: "%s | SASUZ" },
+  description: DESCRIPTION,
+  applicationName: "SASUZ",
+  keywords: [
+    "Ayurvedic soap", "handmade soap", "herbal soap India", "Kesar Chandan soap", "Swarna Bhasma soap", "gold soap",
+    "anti acne soap", "neem soap", "D-tan soap", "even tone soap", "anti hair fall oil", "Ayurvedic shampoo",
+    "Diwali gift hamper", "wedding gift hamper", "Sasuz", "Dr. Pranjal", "Ayurvedic soap Pune", "Maharashtra",
+  ],
+  authors: [{ name: "Dr. Pranjal" }],
+  creator: "SASUZ",
+  publisher: "SASUZ",
+  category: "Beauty & Personal Care",
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  formatDetection: { telephone: true, email: false, address: false },
   openGraph: {
-    title: "SASUZ | Ayurvedic Care by Dr. Pranjal",
-    description: "Luxury handmade Ayurvedic soaps, hair care and gift hampers. Order on WhatsApp.",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "SASUZ — Two women. One support. Infinite strength." }],
     type: "website",
+    url: "/",
     siteName: "SASUZ",
     locale: "en_IN",
+    title: "SASUZ | Ayurvedic Care by Dr. Pranjal",
+    description: "Luxury handmade Ayurvedic soaps, hair care and gift hampers. Combo offers. Order on WhatsApp.",
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "SASUZ — Two women. One support. Infinite strength." }],
   },
   twitter: {
     card: "summary_large_image",
@@ -29,6 +47,9 @@ export const metadata = {
     description: "Luxury handmade Ayurvedic soaps, hair care and gift hampers. Order on WhatsApp.",
     images: ["/og-image.jpg"],
   },
+  other: { "geo.region": "IN-MH", "geo.placename": "Maharashtra, India" },
+  // Paste your Google Search Console code here after verifying the site:
+  // verification: { google: "xxxxxxxxxxxx" },
 };
 
 export const viewport = {
@@ -39,7 +60,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${deva.variable}`}>
+    <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${deva.variable}`}>
       <body>
         <CartProvider>{children}</CartProvider>
       </body>

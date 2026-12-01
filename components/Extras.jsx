@@ -19,7 +19,7 @@ export function MobileBar() {
   const { totals, setOpen } = useCart();
   return (
     <div className="mobile-bar">
-      <a href={waLink("Hi Sasuz! 🌿")} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+      <a href={waLink("Hi Sasuz!")} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
         <WaIcon /> Chat
       </a>
       <button onClick={() => setOpen(true)}>
@@ -38,7 +38,7 @@ export function FloatingWhatsApp() {
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <a className={`float-wa ${show ? "show" : ""}`} href={waLink("Hi Sasuz! 🌿 I have a question.")} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${SITE.phoneDisplay}`}>
+    <a className={`float-wa ${show ? "show" : ""}`} href={waLink("Hi Sasuz! I have a question.")} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${SITE.phoneDisplay}`}>
       <WaIcon size={28} />
     </a>
   );

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "./SmartImage";
 import { byId, FIXED_COMBOS } from "@/lib/data";
 import { money } from "@/lib/utils";
 import ComboAddButton from "./ComboAddButton";
@@ -7,6 +7,7 @@ import { Price, AddButton, BuyNow, Reveal } from "./ui";
 /* Hiranya Tejas — Swarna Bhasma spotlight */
 export function GoldStory() {
   const p = byId["hiranya-tejas"];
+  if (!p) return null;
   return (
     <section className="section gold" id="swarna">
       <div className="container gold__grid">
@@ -40,7 +41,8 @@ export function GoldStory() {
 export function HairRitual() {
   const combo = FIXED_COMBOS.find((c) => c.id === "hair-duo");
   const oil = byId["hair-oil"];
-  const normal = combo.items.reduce((s, id) => s + byId[id].price, 0);
+  if (!oil) return null;
+  const normal = combo ? combo.items.reduce((s, id) => s + byId[id].price, 0) : 0;
   return (
     <section className="section hair" id="hair">
       <div className="container hair__grid">
@@ -52,14 +54,14 @@ export function HairRitual() {
             Pair it with the Triphala, Ritha &amp; Shikakai shampoo for complete care.
           </p>
           <div className="pills">{oil.ingredients.map((x) => <span key={x} className="pill">🌿 {x}</span>)}</div>
-          <div className="hair__combo">
+          {combo && <div className="hair__combo">
             <div>
               <b>{combo.name}</b>
               <small>{combo.desc}</small>
               <div className="price"><b>{money(combo.price)}</b><s>{money(normal)}</s><span className="off">Save {money(normal - combo.price)}</span></div>
             </div>
             <ComboAddButton ids={combo.items} label="Add Hair Care Duo" />
-          </div>
+          </div>}
         </Reveal>
         <Reveal className="hair__media" delay={120}>
           <div className="hair__img hair__img--a">

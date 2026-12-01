@@ -56,7 +56,7 @@ export default function SkinQuiz() {
   const restart = () => { setHistory([]); setStep(0); };
 
   const done = step >= QUIZ.length;
-  const winner = done ? Object.keys(WHY).sort((a, b) => (score[b] || 0) - (score[a] || 0))[0] : null;
+  const winner = done ? Object.keys(WHY).filter((id) => byId[id]).sort((a, b) => (score[b] || 0) - (score[a] || 0))[0] : null;
   const p = winner && byId[winner];
 
   return (
@@ -89,6 +89,8 @@ export default function SkinQuiz() {
               </div>
               {step > 0 && <button className="quiz__back" onClick={back}>← Back</button>}
             </div>
+          ) : !p ? (
+            <p className="quiz__why">Explore our luxury soaps above to find your match.</p>
           ) : (
             <div className={`quiz__result theme-${p.theme}`}>
               <button className="quiz__result-img" onClick={() => setQuickView(p.id)} aria-label={`View ${p.name}`}>

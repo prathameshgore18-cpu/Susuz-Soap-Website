@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { byId, COMBO_SOAPS, SITE } from "@/lib/data";
+import { byId, COMBO_SOAPS, SITE, comboSummary } from "@/lib/data";
 import { nextLuxuryOffer } from "@/lib/offers";
 import { money, waLink } from "@/lib/utils";
 import { useCart } from "./CartProvider";
@@ -32,7 +32,8 @@ export default function CartDrawer() {
 
   const list = Object.entries(items);
   const nudge = nextLuxuryOffer(totals.luxCount);
-  const suggest = byId[COMBO_SOAPS.find((id) => !items[id]) || "rupaveda"];
+  const suggest = byId[COMBO_SOAPS.find((id) => !items[id]) || COMBO_SOAPS[0]];
+  const bestseller = byId.rupaveda || byId[COMBO_SOAPS[0]];
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
@@ -60,16 +61,16 @@ export default function CartDrawer() {
     const combos = totals.applied.length
       ? [
           "",
-          "🎉 Combo Offers Applied",
+          "Combo Offers Applied",
           ...totals.applied.map((c) => `• ${c.name}${c.count > 1 ? ` × ${c.count}` : ""} — ${money(c.price * c.count)}\n   (${c.contents.join(", ")})`),
         ]
       : [];
     const cityLine = [form.city.trim(), form.state.trim()].filter(Boolean).join(", ");
     return [
-      "🌿 SASUZ | NEW ORDER",
+      "SASUZ | NEW ORDER",
       "Thank you for shopping with SASUZ! We appreciate your trust in our brand.",
       LINE,
-      "📦 ORDER SUMMARY",
+      "ORDER SUMMARY",
       `Order ID: ${id}`,
       ...products,
       ...combos,
@@ -79,20 +80,20 @@ export default function CartDrawer() {
       "Shipping: To be confirmed",
       `Total: ${money(totals.total)} + Shipping`,
       LINE,
-      "👤 CUSTOMER DETAILS",
+      "CUSTOMER DETAILS",
       `Name: ${form.name.trim()}`,
       `Phone: ${form.phone.trim()}`,
-      "📍 DELIVERY ADDRESS",
+      "DELIVERY ADDRESS",
       `${form.address.trim().replace(/[,\s]+$/, "")},`,
       `${cityLine}${cityLine ? " – " : ""}${form.pincode.trim()}`,
-      `🎁 Packaging Preference: ${form.packaging}`,
-      ...(form.note.trim() ? [`📝 Note: ${form.note.trim()}`] : []),
+      `Packaging Preference: ${form.packaging}`,
+      ...(form.note.trim() ? [`Note: ${form.note.trim()}`] : []),
       LINE,
-      "💳 ORDER CONFIRMATION & PAYMENT",
+      "ORDER CONFIRMATION & PAYMENT",
       "Kindly review the order details and confirm your order.",
       "Once confirmed, we will share the payment details along with the shipping charges.",
       "Thank you for choosing SASUZ.",
-      "Thoughtfully crafted. Beautifully delivered. 🌿",
+      "Thoughtfully crafted. Beautifully delivered.",
     ].join("\n");
   };
 
@@ -191,13 +192,13 @@ export default function CartDrawer() {
           <>
             <div className="cart__ship">
               {totals.count === 0 ? (
-                <>✨ Any 2 luxury soaps <b>₹299</b> · 3 for <b>₹449</b> · 5 for <b>₹659</b></>
+                <>✨ Luxury soap combos: <b>{comboSummary()}</b></>
               ) : totals.saving > 0 ? (
                 <>🎉 Combo offers applied — you save <b>{money(totals.saving)}</b></>
               ) : nudge ? (
                 <>Add <b>{nudge.need}</b> more luxury soap{nudge.need > 1 ? "s" : ""} — get {nudge.pack.n} for <b>{money(nudge.pack.price)}</b></>
               ) : (
-                <>✨ Mix any 2 luxury soaps for <b>₹299</b></>
+                <>✨ Luxury soap combos: <b>{comboSummary()}</b></>
               )}
             </div>
 
@@ -229,16 +230,16 @@ export default function CartDrawer() {
               )}
             </div>
 
-            {totals.count > 0 && nudge && (
+            {totals.count > 0 && nudge && suggest && (
               <div className="upsell">
                 <span>Add <b>{nudge.need}</b> more → <b>{nudge.pack.name}</b> for {money(nudge.pack.price)}</span>
                 <button className="add-btn" onClick={() => add(suggest.id)}>+ {suggest.name}</button>
               </div>
             )}
-            {totals.count > 0 && totals.luxCount === 0 && (
+            {totals.count > 0 && totals.luxCount === 0 && bestseller && (
               <div className="upsell">
-                <span>Try our bestseller <b>Rupa Veda</b> — {money(byId.rupaveda.price)}</span>
-                <button className="add-btn" onClick={() => add("rupaveda")}>Add +</button>
+                <span>Try our bestseller <b>{bestseller.name}</b> — {money(bestseller.price)}</span>
+                <button className="add-btn" onClick={() => add(bestseller.id)}>Add +</button>
               </div>
             )}
 

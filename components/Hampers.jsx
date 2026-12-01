@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "./SmartImage";
 import { useMemo, useState } from "react";
 import { PRODUCTS, byId } from "@/lib/data";
 import { money, waLink } from "@/lib/utils";
@@ -11,8 +11,8 @@ const PICKABLE = PRODUCTS.filter((p) => ["premium", "luxury", "soap", "hair", "s
 const OCCASIONS = ["Diwali / Padwa", "Wedding / Haldi", "Baby shower", "Birthday", "Bhaubeej / Raksha Bandhan", "Corporate gifting", "Other"];
 
 export default function Hampers() {
-  const festive = byId["festive-hamper"];
-  const [picked, setPicked] = useState({ rupaveda: 1, "rose-soap": 1 });
+  const festive = byId["festive-hamper"] || PRODUCTS.find((p) => p.category === "hamper");
+  const [picked, setPicked] = useState(() => Object.fromEntries(PICKABLE.slice(1, 3).map((p) => [p.id, 1])));
   const [boxes, setBoxes] = useState(1);
   const [occasion, setOccasion] = useState(OCCASIONS[0]);
   const [note, setNote] = useState("");
@@ -28,20 +28,20 @@ export default function Hampers() {
     });
 
   const message = [
-    "🎁 SASUZ | CUSTOM HAMPER REQUEST",
+    "SASUZ | CUSTOM HAMPER REQUEST",
     "Thank you for choosing SASUZ for your gifting!",
     "━━━━━━━━━━━━━━━━━━",
-    "📦 HAMPER DETAILS",
+    "HAMPER DETAILS",
     `Occasion: ${occasion}`,
     `Number of hampers: ${boxes}`,
     "Each hamper contains:",
     ...Object.entries(picked).map(([id, q]) => `• ${byId[id].name} × ${q}`),
     `Products per hamper: ${money(perBox)}`,
     `Estimated total: ${money(perBox * boxes)} + Packing & Shipping`,
-    ...(note.trim() ? [`💌 Gift message: ${note.trim()}`] : []),
+    ...(note.trim() ? [`Gift message: ${note.trim()}`] : []),
     "━━━━━━━━━━━━━━━━━━",
-    "👤 Name:",
-    "📅 Delivery date & pincode:",
+    "Name:",
+    "Delivery date & pincode:",
   ].join("\n");
 
   return (
@@ -55,7 +55,7 @@ export default function Hampers() {
         </Reveal>
 
         <div className="hampers__top">
-          <Reveal className="hamper">
+          {festive && <Reveal className="hamper">
             <ProductImage product={festive} />
             <div className="hamper__body">
               <span className="hamper__badge">{festive.badge}</span>
@@ -64,7 +64,7 @@ export default function Hampers() {
               <p className="hamper__inside"><b>Inside:</b> {festive.short}</p>
               <div className="hamper__foot"><Price p={festive} /><AddButton id={festive.id} /></div>
             </div>
-          </Reveal>
+          </Reveal>}
 
           <Reveal className="milestone" delay={100}>
             <div className="milestone__img">

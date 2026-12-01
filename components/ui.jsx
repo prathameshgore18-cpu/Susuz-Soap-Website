@@ -51,16 +51,16 @@ export function WaIcon({ size = 18 }) {
 
 export function BuyNow({ p, qty = 1, className = "wa-link" }) {
   const text = [
-    "🌿 SASUZ | NEW ORDER",
+    "SASUZ | NEW ORDER",
     "Hi SASUZ! I would like to order:",
     "━━━━━━━━━━━━━━━━━━",
-    "📦 ORDER SUMMARY",
+    "ORDER SUMMARY",
     `• Product: ${p.name} (${p.size})`,
     `• Quantity: ${qty}`,
     `• Price: ${money(p.price * qty)}`,
     "━━━━━━━━━━━━━━━━━━",
-    "👤 Name:",
-    "📍 Delivery address & pincode:",
+    "Name:",
+    "Delivery address & pincode:",
   ].join("\n");
   return (
     <a className={className} href={waLink(text)} target="_blank" rel="noopener noreferrer">

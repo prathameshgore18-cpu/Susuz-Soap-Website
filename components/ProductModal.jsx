@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "./SmartImage";
 import { useEffect, useState } from "react";
 import { byId, CAT_LABEL } from "@/lib/data";
 import { useCart } from "./CartProvider";

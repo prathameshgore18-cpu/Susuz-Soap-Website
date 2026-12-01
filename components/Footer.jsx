@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "./SmartImage";
 import { FAQ, SITE } from "@/lib/data";
 import { igLink, waLink } from "@/lib/utils";
 import { Reveal, WaIcon } from "./ui";

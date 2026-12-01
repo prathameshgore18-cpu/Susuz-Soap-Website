@@ -35,8 +35,7 @@ Easiest: **Vercel** (made by the Next.js team).
 | What | File |
 |---|---|
 | WhatsApp number | `lib/data.js` → `SITE` |
-| Combo offers (2/3/5 luxury soaps, Hair Care Duo, Face Care Combo) | `lib/data.js` → `LUX_PACKS`, `FIXED_COMBOS` |
-| Product names, prices, ingredients, benefits, photos | `lib/data.js` → `PRODUCTS` |
+| Product names, prices, photos, combo offers, combo banners | **Admin panel** (`/admin`) — or `data/catalog.json` |
 | Customer reviews | `lib/data.js` → `REVIEWS` (screenshots in `public/images/reviews/`) |
 | FAQ answers | `lib/data.js` → `FAQ` |
 | Colours & styles | `app/globals.css` |
@@ -57,3 +56,36 @@ The **Build your own hamper** section sends custom hamper requests to WhatsApp t
 ## Update GitHub
 Double-click `push-to-github.bat` to upload the latest code to
 https://github.com/prathameshgore18-cpu/Susuz-Soap-Website
+
+## Admin panel
+
+Open **yourwebsite/admin** (for example `https://sasuz.vercel.app/admin`). There is no link to it on the website.
+
+**Who can log in:** sasuz1998@gmail.com and pranjalkale018@gmail.com, with the admin password.
+
+**What you can do:** change prices, edit any product, add/hide/delete products, upload product photos
+(they are compressed automatically), edit combo offers and the flashing combo banners.
+Press **Save & publish** — the live website updates in about 1–2 minutes.
+
+### One-time setup on Vercel (needed for the live admin panel)
+
+1. **Create a GitHub token** (lets the admin panel save changes):
+   GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+   - Repository access: *Only select repositories* → `Susuz-Soap-Website`
+   - Permissions → Repository permissions → **Contents: Read and write**
+   - Expiration: choose the longest option and set a reminder to renew it.
+2. In **Vercel → your project → Settings → Environment Variables**, add (for Production):
+   - `GITHUB_TOKEN` = the token from step 1
+   - `ADMIN_SECRET` = any long random text (optional, keeps logins secure)
+3. Vercel → Deployments → ⋯ on the latest → **Redeploy**.
+
+**Password:** the admin password is already built in. The code holds only a one-way scrambled
+version (a hash) of it, never the password itself, so it is safe in the public GitHub repo.
+To change it later, either:
+- add `ADMIN_PASSWORD` = new password in Vercel's Environment Variables and redeploy (this overrides the built-in one), or
+- run `node scripts/hash-password.mjs "new-password"` and paste the result over `PASSWORD_HASH` in `lib/admin/auth.js`.
+
+### On your computer
+`start-website.bat` → open http://localhost:3000/admin. Changes are saved straight into the project files;
+run `push-to-github.bat` to publish them. Changes made in the online admin panel are pulled in automatically
+before every push, so they are never overwritten.

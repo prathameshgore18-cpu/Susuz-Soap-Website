@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "./SmartImage";
 import { useState } from "react";
 import { LUXURY, LUX_PACKS, byId } from "@/lib/data";
 import { money } from "@/lib/utils";
@@ -9,11 +9,12 @@ import { Price, Qty, BuyNow, Reveal } from "./ui";
 import ProductImage from "./ProductImage";
 
 export default function Luxury() {
-  const [active, setActive] = useState(LUXURY[1].id);
+  const [active, setActive] = useState((LUXURY[1] || LUXURY[0])?.id);
   const [img, setImg] = useState(0);
   const [qty, setQty] = useState(1);
   const { add } = useCart();
-  const p = byId[active];
+  const p = byId[active] || LUXURY[0];
+  if (!p) return null;
 
   const select = (id) => { setActive(id); setImg(0); setQty(1); };
 
@@ -38,7 +39,7 @@ export default function Luxury() {
         <div className={`lux theme-${p.theme}`} key={p.id}>
           <div className="lux__media">
             <div className="lux__main">
-              <Image src={p.images[img]} alt={`${p.name} — image ${img + 1}`} fill sizes="(max-width: 900px) 100vw, 560px" style={{ objectFit: "contain" }} />
+              <Image src={p.images[img] || p.images[0] || "/og-image.jpg"} alt={`${p.name} — image ${img + 1}`} fill sizes="(max-width: 900px) 100vw, 560px" style={{ objectFit: "contain" }} />
               {p.badge && <span className="lux__badge">{p.badge}</span>}
             </div>
             {p.images.length > 1 && (
@@ -83,13 +84,13 @@ export default function Luxury() {
           </div>
         </div>
 
-        <Reveal className="combo-strip">
+        {LUX_PACKS.length > 0 && <Reveal className="combo-strip">
           <div>
             <b>Mix &amp; match Rupa Veda, Sama Prabha and Veda Clear</b>
             <span>{LUX_PACKS.map((p) => `${p.n} for ${money(p.price)}`).join("  ·  ")} — applied automatically in your cart</span>
           </div>
           <a href="#combos" className="btn btn--gold">See combo offers →</a>
-        </Reveal>
+        </Reveal>}
       </div>
     </section>
   );
