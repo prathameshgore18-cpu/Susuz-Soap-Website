@@ -89,3 +89,5 @@ To change it later, either:
 `start-website.bat` → open http://localhost:3000/admin. Changes are saved straight into the project files;
 run `push-to-github.bat` to publish them. Changes made in the online admin panel are pulled in automatically
 before every push, so they are never overwritten.
+
+_Admin saving uses the `GITHUB_TOKEN` setting in Vercel. After adding or changing it, a new deployment is needed (push or Redeploy)._
