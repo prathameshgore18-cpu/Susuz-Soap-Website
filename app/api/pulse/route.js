@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ALL_PRODUCTS } from "@/lib/data";
 import { COOKIE, verifySession } from "@/lib/admin/auth";
 import { deviceOf, hashId, isBot, istDay, placeOf, redis, sourceOf, statsMode } from "@/lib/stats-store";
+import { clientIp, fromOurSite, ipKey, rateLimit } from "@/lib/security";
 
 /* Receives anonymous visitor events from the website (see lib/analytics.js). Always answers 204. */
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ export async function POST(req) {
     if (statsMode() === "off") return done();
     const ua = req.headers.get("user-agent") || "";
     if (isBot(ua)) return done();
+    if (!fromOurSite(req)) return done(); // only count visits sent by our own pages
+    if (!(await rateLimit("pulse", ipKey(clientIp(req)), 60, 600)).ok) return done(); // stop floods of fake visits
     if (verifySession(req.cookies.get(COOKIE)?.value)) return done(); // don't count the owners
 
     const text = await req.text();

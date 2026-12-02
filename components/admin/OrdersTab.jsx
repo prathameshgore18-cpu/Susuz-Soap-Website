@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import OrderForm, { METHOD, SOURCE, STATUS, emptyOrder, rupees, todayIST } from "./OrderForm";
+import SalesReport, { RANGES } from "./SalesReport";
 import { loadUi, saveUi } from "./persist";
 
 const DRAFT_KEY = "sasuz_order_draft";
@@ -9,25 +10,9 @@ const LABEL = { ...Object.fromEntries(STATUS), ...Object.fromEntries(SOURCE) };
 const METHOD_LABEL = Object.fromEntries(METHOD);
 const num = (n) => Math.round(n || 0).toLocaleString("en-IN");
 const niceDate = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-const monthName = (m) => new Date(m + "-01T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+const monthLong = (m) => new Date(m + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+const shortDate = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "2-digit" });
 const due = (o) => Math.max(0, (o.total || 0) - (o.received || 0));
-
-/* ---------- date ranges for the sales report ---------- */
-function rangeOf(key) {
-  const t = todayIST();
-  const [y, m] = t.split("-").map(Number);
-  const ym = (yy, mm) => `${yy}-${String(mm).padStart(2, "0")}`;
-  const back = (n) => { let yy = y, mm = m - n; while (mm < 1) { mm += 12; yy--; } return [yy, mm]; };
-  const lastDay = (yy, mm) => new Date(Date.UTC(yy, mm, 0)).getUTCDate();
-  switch (key) {
-    case "month": return { from: `${ym(y, m)}-01`, to: t, label: "This month" };
-    case "last": { const [yy, mm] = back(1); return { from: `${ym(yy, mm)}-01`, to: `${ym(yy, mm)}-${lastDay(yy, mm)}`, label: "Last month" }; }
-    case "3m": { const [yy, mm] = back(2); return { from: `${ym(yy, mm)}-01`, to: t, label: "Last 3 months" }; }
-    case "year": { const fy = m >= 4 ? y : y - 1; return { from: `${fy}-04-01`, to: t, label: `This financial year (Apr ${fy}–)` }; }
-    default: return { from: "0000-01-01", to: "9999-12-31", label: "All time" };
-  }
-}
-const RANGES = [["month", "This month"], ["last", "Last month"], ["3m", "3 months"], ["year", "This FY"], ["all", "All time"]];
 
 /* ---------- CSV download ---------- */
 function downloadCsv(orders) {
@@ -48,162 +33,86 @@ function downloadCsv(orders) {
 }
 
 /* ---------- small pieces ---------- */
-function Badge({ kind, children }) {
-  return <span className={`ord-badge ord-badge--${kind}`}>{children}</span>;
-}
+/* ---------- the orders table ---------- */
+const PAGE = 50;
+const COLS = [
+  ["date", "Date"], ["customer", "Customer"], ["total", "Total"], ["payment", "Payment"], ["status", "Status"], ["items", "Items"], ["source", "From"],
+];
+const sortVal = {
+  date: (o) => `${o.date}|${String(o.createdAt || 0).padStart(15, "0")}`,
+  customer: (o) => (o.customer?.name || "").toLowerCase(),
+  items: (o) => o.items.reduce((s, it) => s + it.qty, 0),
+  total: (o) => o.total,
+  payment: (o) => due(o),
+  status: (o) => STATUS.findIndex(([k]) => k === o.status),
+  source: (o) => LABEL[o.source] || "",
+};
 
-function OrderCard({ o, onOpen, onPaid }) {
-  const items = o.items.map((it) => `${it.name} × ${it.qty}`).join(", ");
+function OrdersTable({ orders, onOpen, onPatch, sort, setSort }) {
+  const [limit, setLimit] = useState(PAGE);
+  useEffect(() => setLimit(PAGE), [orders.length, sort.key, sort.dir]);
+  const rows = useMemo(() => {
+    const get = sortVal[sort.key] || sortVal.date;
+    return [...orders].sort((a, b) => { const A = get(a), B = get(b); return (A > B ? 1 : A < B ? -1 : 0) * (sort.dir === "asc" ? 1 : -1); });
+  }, [orders, sort]);
+  const live = orders.filter((o) => o.status !== "cancelled");
+  const total = live.reduce((s, o) => s + o.total, 0);
+  const dueSum = live.reduce((s, o) => s + due(o), 0);
+  const items = live.reduce((s, o) => s + o.items.reduce((a, it) => a + it.qty, 0), 0);
+  const stop = (e) => e.stopPropagation();
   return (
-    <li className={`ord-card ${o.status === "cancelled" ? "is-cancelled" : ""}`}>
-      <button type="button" className="ord-card__main" onClick={() => onOpen(o)}>
-        <div className="ord-card__top">
-          <b>{o.customer?.name || "Customer"}</b>
-          <strong>{rupees(o.total)}</strong>
-        </div>
-        <div className="ord-card__meta">
-          {niceDate(o.date)}{o.customer?.city ? ` · ${o.customer.city}` : ""}{o.orderNo ? ` · ${o.orderNo}` : ""}
-        </div>
-        <div className="ord-card__items">{items}</div>
-        <div className="ord-card__badges">
-          <Badge kind={o.status}>{LABEL[o.status]}</Badge>
-          {o.payment === "paid" ? <Badge kind="paid">✓ Paid · {METHOD_LABEL[o.method]}</Badge> : <Badge kind="due">! {rupees(due(o))} due</Badge>}
-          <Badge kind="src">{LABEL[o.source]}</Badge>
-        </div>
-      </button>
-      {o.payment !== "paid" && o.status !== "cancelled" && (
-        <button type="button" className="adm-btn adm-btn--sm ord-card__paid" onClick={() => onPaid(o)}>Mark as paid</button>
-      )}
-    </li>
-  );
-}
-
-function Tile({ label, value, hint }) {
-  return (
-    <div className="vs-tile">
-      <span className="vs-tile__label">{label}</span>
-      <b className="vs-tile__value">{value}</b>
-      {hint && <span className="vs-tile__foot"><small>{hint}</small></span>}
-    </div>
-  );
-}
-
-function Ranked({ title, rows, fmt = num, empty = "No orders in this period" }) {
-  const max = Math.max(1, ...rows.map((r) => r[1]));
-  return (
-    <section className="vs-card">
-      <h3>{title}</h3>
-      {!rows.length ? <p className="adm-muted vs-empty">{empty}</p> : (
-        <ul className="vs-rank">
-          {rows.map(([name, v, extra]) => (
-            <li key={name}>
-              <div className="vs-rank__row"><span>{name}</span><b>{fmt(v)}{extra && <small> · {extra}</small>}</b></div>
-              <div className="vs-rank__track"><i style={{ width: `${Math.max(2, (v / max) * 100)}%` }} /></div>
-            </li>
+    <div className="ot-wrap">
+      <table className="ot">
+        <thead>
+          <tr>
+            {COLS.map(([k, l]) => (
+              <th key={k} className={`ot-${k}`} aria-sort={sort.key === k ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}>
+                <button type="button" onClick={() => setSort((s) => ({ key: k, dir: s.key === k && s.dir === "desc" ? "asc" : "desc" }))}>
+                  {l}{sort.key === k ? (sort.dir === "asc" ? " ↑" : " ↓") : ""}
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.slice(0, limit).map((o) => (
+            <tr key={o.id} className={o.status === "cancelled" ? "is-cancelled" : ""} onClick={() => onOpen(o)} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") onOpen(o); }} title="Open to edit">
+              <td className="ot-date"><b>{shortDate(o.date)}</b><small>{o.orderNo || o.id}</small></td>
+              <td className="ot-customer"><b>{o.customer?.name || "—"}</b><small>{[o.customer?.phone, o.customer?.city].filter(Boolean).join(" · ")}</small></td>
+              <td className="ot-total"><b>{rupees(o.total)}</b>{o.discount ? <small>−{rupees(o.discount)} off</small> : null}</td>
+              <td className="ot-payment" onClick={stop}>
+                {o.payment === "paid" ? <span className="ord-badge ord-badge--paid">✓ Paid · {METHOD_LABEL[o.method]}</span> : (
+                  <span className="ot-due">
+                    <span className="ord-badge ord-badge--due">{rupees(due(o))} due</span>
+                    {o.status !== "cancelled" && <button type="button" className="adm-link" onClick={() => onPatch(o, { payment: "paid" })}>Mark paid</button>}
+                  </span>
+                )}
+              </td>
+              <td className="ot-status" onClick={stop}>
+                <select className={`ot-select ord-badge--${o.status}`} value={o.status} aria-label="Order status" onChange={(e) => onPatch(o, { status: e.target.value })}>
+                  {STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                </select>
+              </td>
+              <td className="ot-items"><span>{o.items.map((it) => `${it.name} × ${it.qty}`).join(", ")}</span></td>
+              <td className="ot-source">{LABEL[o.source]}</td>
+            </tr>
           ))}
-        </ul>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td className="ot-date"><b>{orders.length} order{orders.length === 1 ? "" : "s"}</b></td>
+            <td className="ot-customer" />
+            <td className="ot-total"><b>{rupees(total)}</b></td>
+            <td className="ot-payment">{dueSum > 0 ? <span className="ot-duesum">{rupees(dueSum)} due</span> : <small>All paid</small>}</td>
+            <td className="ot-status" />
+            <td className="ot-items"><small>{num(items)} items</small></td>
+            <td className="ot-source" />
+          </tr>
+        </tfoot>
+      </table>
+      {rows.length > limit && (
+        <div className="ot-more"><button type="button" className="adm-btn adm-btn--sm" onClick={() => setLimit((l) => l + PAGE)}>Show {Math.min(PAGE, rows.length - limit)} more ({rows.length - limit} left)</button></div>
       )}
-    </section>
-  );
-}
-
-function SalesChart({ points, title }) {
-  const [hover, setHover] = useState(null);
-  const max = Math.max(1, ...points.map((p) => p.value));
-  const mag = Math.pow(10, Math.floor(Math.log10(max)));
-  const step = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((s) => max / s <= 5) || mag * 10;
-  const top = Math.ceil(max / step) * step;
-  const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).reverse();
-  const every = points.length > 20 ? 7 : points.length > 12 ? 2 : 1;
-  const h = hover != null ? points[hover] : null;
-  const short = (v) => (v >= 100000 ? `₹${Math.round(v / 1000) / 100}L` : v >= 1000 ? `₹${Math.round(v / 100) / 10}k` : `₹${v}`);
-  return (
-    <section className="vs-card vs-chart">
-      <div className="vs-chart__head">
-        <h3>{title}</h3>
-        <p className="adm-muted">{h ? <>{h.label}: <b>{rupees(h.value)}</b> · {h.orders} order{h.orders === 1 ? "" : "s"}</> : "Hover or tap a bar for details"}</p>
-      </div>
-      <div className="vs-plot">
-        <div className="vs-yaxis">{ticks.map((t) => <span key={t}>{short(t)}</span>)}</div>
-        <div className="vs-bars" onMouseLeave={() => setHover(null)}>
-          <div className="vs-grid">{ticks.map((t) => <i key={t} />)}</div>
-          {points.map((p, i) => (
-            <button key={p.key} type="button" className={`vs-bar ${hover === i ? "is-on" : ""}`} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => setHover(i)} aria-label={`${p.label}: ${rupees(p.value)}, ${p.orders} orders`}>
-              <i style={{ height: `${(p.value / top) * 100}%` }} />
-              {(points.length - 1 - i) % every === 0 && <span className="vs-bar__x">{p.tick}</span>}
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Report({ orders, range, setRange }) {
-  const r = rangeOf(range);
-  const inRange = orders.filter((o) => o.date >= r.from && o.date <= r.to);
-  const live = inRange.filter((o) => o.status !== "cancelled");
-  const sales = live.reduce((s, o) => s + o.total, 0);
-  const received = live.reduce((s, o) => s + (o.received || 0), 0);
-  const pending = sales - received;
-  const itemsSold = live.reduce((s, o) => s + o.items.reduce((a, it) => a + it.qty, 0), 0);
-  const cancelled = inRange.length - live.length;
-
-  // chart: days for a month, months for longer
-  const daily = range === "month" || range === "last";
-  const buckets = new Map();
-  if (daily) {
-    const [fy, fm] = r.from.split("-").map(Number);
-    const end = range === "month" ? Number(r.to.slice(8, 10)) : new Date(Date.UTC(fy, fm, 0)).getUTCDate();
-    for (let d = 1; d <= end; d++) { const k = `${r.from.slice(0, 7)}-${String(d).padStart(2, "0")}`; buckets.set(k, { key: k, value: 0, orders: 0, label: niceDate(k), tick: String(d) }); }
-    live.forEach((o) => { const b = buckets.get(o.date); if (b) { b.value += o.total; b.orders++; } });
-  } else {
-    const months = [...new Set(live.map((o) => o.date.slice(0, 7)))].sort();
-    const first = range === "all" ? months[0] : r.from.slice(0, 7);
-    if (first) {
-      let [y, m] = first.split("-").map(Number);
-      const last = todayIST().slice(0, 7);
-      for (let guard = 0; guard < 120; guard++) {
-        const k = `${y}-${String(m).padStart(2, "0")}`;
-        buckets.set(k, { key: k, value: 0, orders: 0, label: new Date(k + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" }), tick: monthName(k) });
-        if (k >= last) break;
-        m++; if (m > 12) { m = 1; y++; }
-      }
-    }
-    live.forEach((o) => { const b = buckets.get(o.date.slice(0, 7)); if (b) { b.value += o.total; b.orders++; } });
-  }
-  const points = [...buckets.values()];
-
-  const group = (fn) => { const m = {}; live.forEach((o) => fn(o, m)); return m; };
-  const prod = group((o, m) => o.items.forEach((it) => { const k = it.name; m[k] = m[k] || { v: 0, q: 0 }; m[k].v += it.qty * it.price; m[k].q += it.qty; }));
-  const topProducts = Object.entries(prod).sort((a, b) => b[1].v - a[1].v).slice(0, 10).map(([k, x]) => [k, x.v, `${num(x.q)} sold`]);
-  const bySource = Object.entries(group((o, m) => { m[LABEL[o.source] || o.source] = (m[LABEL[o.source] || o.source] || 0) + o.total; })).sort((a, b) => b[1] - a[1]);
-  const byCity = Object.entries(group((o, m) => { const c = (o.customer?.city || "Not entered").trim(); const k = c.charAt(0).toUpperCase() + c.slice(1); m[k] = (m[k] || 0) + o.total; })).sort((a, b) => b[1] - a[1]).slice(0, 10);
-  const byMethod = Object.entries(group((o, m) => { if (!o.received) return; const k = METHOD_LABEL[o.method] || o.method; m[k] = (m[k] || 0) + o.received; })).sort((a, b) => b[1] - a[1]);
-  const customers = group((o, m) => { const k = (o.customer?.phone || o.customer?.name || "").replace(/\s/g, "").toLowerCase(); if (k) m[k] = (m[k] || 0) + 1; });
-  const repeat = Object.values(customers).filter((n) => n > 1).length;
-
-  return (
-    <div className="vs">
-      <div className="vs-range ord-range" role="tablist" aria-label="Period">
-        {RANGES.map(([k, l]) => <button key={k} role="tab" aria-selected={range === k} className={range === k ? "is-on" : ""} onClick={() => setRange(k)}>{l}</button>)}
-      </div>
-      <div className="vs-tiles">
-        <Tile label="Sales" value={rupees(sales)} hint={`${num(live.length)} orders${cancelled ? ` · ${cancelled} cancelled not counted` : ""}`} />
-        <Tile label="Money received" value={rupees(received)} />
-        <Tile label="Still to collect" value={rupees(pending)} hint={pending > 0 ? "from unpaid orders" : "all collected"} />
-        <Tile label="Average order" value={rupees(live.length ? Math.round(sales / live.length) : 0)} />
-        <Tile label="Items sold" value={num(itemsSold)} />
-        <Tile label="Repeat customers" value={num(repeat)} hint="ordered more than once" />
-      </div>
-      {points.length > 1 && sales > 0 && <SalesChart points={points} title={daily ? "Sales per day" : "Sales per month"} />}
-      <div className="vs-grid2">
-        <Ranked title="Best-selling products (by sales)" rows={topProducts} fmt={rupees} />
-        <Ranked title="Sales by where orders came from" rows={bySource} fmt={rupees} />
-        <Ranked title="Sales by city" rows={byCity} fmt={rupees} />
-        <Ranked title="Money received by payment type" rows={byMethod} fmt={rupees} empty="No payments recorded in this period" />
-      </div>
-      <p className="adm-muted vs-small">{r.label}{range !== "all" ? ` · ${niceDate(r.from)} to ${niceDate(r.to)}` : ""}. Sales include shipping charged and exclude cancelled orders.</p>
     </div>
   );
 }
@@ -227,6 +136,9 @@ export default function OrdersTab({ products }) {
   const ui = useMemo(() => loadUi(), []);
   const [view, setView] = useState(ui.ordView === "report" ? "report" : "list");
   const [range, setRange] = useState(RANGES.some(([k]) => k === ui.ordRange) ? ui.ordRange : "month");
+  const [custom, setCustom] = useState(ui.ordCustom || {});
+  const [fMonth, setFMonth] = useState(ui.ordMonth || "all");
+  const [sort, setSort] = useState(ui.ordSort || { key: "date", dir: "desc" });
   const [q, setQ] = useState(ui.ordQ || "");
   const [fStatus, setFStatus] = useState(ui.ordStatus || "all");
   const [fPay, setFPay] = useState(ui.ordPay || "all");
@@ -236,7 +148,7 @@ export default function OrdersTab({ products }) {
   const [form, setForm] = useState(null); // order being added/edited
   const formStart = useRef("");
 
-  useEffect(() => { saveUi({ ordView: view, ordRange: range, ordQ: q, ordStatus: fStatus, ordPay: fPay }); }, [view, range, q, fStatus, fPay]);
+  useEffect(() => { saveUi({ ordView: view, ordRange: range, ordQ: q, ordStatus: fStatus, ordPay: fPay, ordCustom: custom, ordMonth: fMonth, ordSort: sort }); }, [view, range, q, fStatus, fPay, custom, fMonth, sort]);
 
   const load = useCallback(async () => {
     setErr("");
@@ -295,18 +207,27 @@ export default function OrdersTab({ products }) {
       closeForm(true);
     } catch (e) { alert(e.message || "Could not delete the order."); }
   };
-  const markPaid = (o) => save({ ...o, payment: "paid" });
+  const patch = (o, change) => save({ ...o, ...change });
+  const goToOrders = ({ status = "all", pay = "all" } = {}) => { setFStatus(status); setFPay(pay); setQ(""); setFMonth("all"); setView("list"); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   const orders = data?.orders || [];
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
     return orders.filter((o) =>
       (fStatus === "all" || o.status === fStatus) &&
+      (fMonth === "all" || o.date.startsWith(fMonth)) &&
       (fPay === "all" || (fPay === "paid" ? o.payment === "paid" : o.payment !== "paid" && o.status !== "cancelled")) &&
       (!t || `${o.customer?.name} ${o.customer?.phone} ${o.customer?.city} ${o.orderNo} ${o.id} ${o.items.map((i) => i.name).join(" ")}`.toLowerCase().includes(t)));
-  }, [orders, q, fStatus, fPay]);
-  const shownTotal = shown.filter((o) => o.status !== "cancelled").reduce((s, o) => s + o.total, 0);
-  const toCollect = orders.filter((o) => o.status !== "cancelled" && o.payment !== "paid").reduce((s, o) => s + due(o), 0);
+  }, [orders, q, fStatus, fPay, fMonth]);
+  const months = useMemo(() => [...new Set(orders.map((o) => o.date.slice(0, 7)))].sort().reverse(), [orders]);
+  const count = (fn) => orders.filter(fn).length;
+  const quick = [
+    ["All orders", "all", "all", orders.length],
+    ["To pack", "new", "all", count((o) => o.status === "new")],
+    ["To ship", "packed", "all", count((o) => o.status === "packed")],
+    ["On the way", "shipped", "all", count((o) => o.status === "shipped")],
+    ["Not paid", "all", "pending", count((o) => o.status !== "cancelled" && o.payment !== "paid")],
+  ];
 
   if (data?.mode === "off") return <div className="vs"><Setup /></div>;
 
@@ -328,8 +249,18 @@ export default function OrdersTab({ products }) {
 
       {data && view === "list" && (
         <>
-          <div className="ord-filters">
-            <input type="search" value={q} placeholder="Search name, phone, city, product…" onChange={(e) => setQ(e.target.value)} />
+          <div className="ot-quick" role="group" aria-label="Quick filters">
+            {quick.map(([label, st, pay, n]) => {
+              const on = fStatus === st && fPay === pay;
+              return <button key={label} type="button" className={on ? "is-on" : ""} aria-pressed={on} onClick={() => { setFStatus(st); setFPay(pay); }}>{label} <b>{n}</b></button>;
+            })}
+          </div>
+          <div className="ord-filters ot-filters">
+            <input type="search" value={q} placeholder="Search name, phone, city, product, order no…" onChange={(e) => setQ(e.target.value)} />
+            <select value={fMonth} onChange={(e) => setFMonth(e.target.value)} aria-label="Month">
+              <option value="all">All months</option>
+              {months.map((m) => <option key={m} value={m}>{monthLong(m)}</option>)}
+            </select>
             <select value={fStatus} onChange={(e) => setFStatus(e.target.value)} aria-label="Status">
               <option value="all">All statuses</option>
               {STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -339,9 +270,6 @@ export default function OrdersTab({ products }) {
               <option value="pending">Not paid yet</option>
               <option value="paid">Paid</option>
             </select>
-          </div>
-          <div className="ord-summary">
-            <span>{shown.length} order{shown.length === 1 ? "" : "s"} · <b>{rupees(shownTotal)}</b>{toCollect > 0 && <> · <span className="ord-due">{rupees(toCollect)} still to collect</span></>}</span>
             {shown.length > 0 && <button className="adm-btn adm-btn--sm adm-btn--ghost" onClick={() => downloadCsv(shown)}>Download Excel (CSV)</button>}
           </div>
           {!orders.length ? (
@@ -350,14 +278,14 @@ export default function OrdersTab({ products }) {
               <p className="adm-muted">Press <b>+ Add order</b> to record an order — today's or an older one. Sales and revenue appear in <b>Sales report</b>.</p>
             </div>
           ) : !shown.length ? (
-            <p className="adm-muted">No orders match this search.</p>
+            <p className="adm-muted">No orders match these filters. <button className="adm-link" onClick={() => goToOrders()}>Show all orders</button></p>
           ) : (
-            <ul className="ord-list">{shown.map((o) => <OrderCard key={o.id} o={o} onOpen={open} onPaid={markPaid} />)}</ul>
+            <OrdersTable orders={shown} onOpen={open} onPatch={patch} sort={sort} setSort={setSort} />
           )}
         </>
       )}
 
-      {data && view === "report" && <Report orders={orders} range={range} setRange={setRange} />}
+      {data && view === "report" && <SalesReport orders={orders} products={products} range={range} setRange={setRange} custom={custom} setCustom={setCustom} goToOrders={goToOrders} />}
 
       {form && <OrderForm initial={form} products={products} onSave={save} onDelete={remove} onClose={() => closeForm(false)} onDraft={onDraft} />}
     </div>

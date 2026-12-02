@@ -3,6 +3,7 @@ import { getAdmin } from "@/lib/admin/auth";
 import { cleanOrder, orderScore } from "@/lib/admin/orders";
 import { ALL_PRODUCTS } from "@/lib/data";
 import { redis, statsMode } from "@/lib/stats-store";
+import { forbidden, fromOurSite, readJson } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -37,12 +38,13 @@ export async function GET() {
 
 /* add a new order or save changes to one */
 export async function POST(req) {
+  if (!fromOurSite(req)) return forbidden();
   const g = await guard();
   if (g) return g;
   if (statsMode() === "off") return fail("Orders need the free database. See the steps on the Orders page.");
   const admin = await getAdmin();
   try {
-    const body = await req.json();
+    const body = await readJson(req, 100_000);
     const order = cleanOrder(body.order, { productIds: new Set(ALL_PRODUCTS.map((p) => p.id)) });
     const [old] = await redis([["GET", key(order.id)]]);
     const prev = old ? JSON.parse(old) : null;
@@ -63,6 +65,7 @@ export async function POST(req) {
 
 /* delete an order */
 export async function DELETE(req) {
+  if (!fromOurSite(req)) return forbidden();
   const g = await guard();
   if (g) return g;
   const id = new URL(req.url).searchParams.get("id") || "";

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { forbidden, fromOurSite, readJson } from "@/lib/security";
 import { getAdmin } from "@/lib/admin/auth";
 import { readCatalog, writeCatalog, storageMode, setupInfo, ConflictError, REPO, BRANCH } from "@/lib/admin/store";
 import { cleanCatalog, cleanFiles } from "@/lib/admin/validate";
@@ -19,10 +20,11 @@ export async function GET() {
 }
 
 export async function PUT(req) {
+  if (!fromOurSite(req)) return forbidden();
   const admin = await getAdmin();
   if (!admin) return deny();
   try {
-    const body = await req.json();
+    const body = await readJson(req, 4_500_000);
     const catalog = cleanCatalog(body.catalog);
     const files = cleanFiles(body.files);
     const { version } = await writeCatalog(catalog, body.version, files, admin);
