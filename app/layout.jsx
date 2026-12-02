@@ -7,9 +7,9 @@ const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "7
 const sans = Jost({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-sans", display: "swap" });
 const deva = Tiro_Devanagari_Marathi({ subsets: ["devanagari"], weight: "400", variable: "--font-deva", display: "swap", preload: false });
 
-const TITLE = "SASUZ | Handmade Ayurvedic Soaps, Hair Oil & Gift Hampers by Dr. Pranjal";
+const TITLE = "SASUZ – Handmade Ayurvedic Soaps & Hair Care by Dr. Pranjal";
 const DESCRIPTION =
-  "Shop handmade Ayurvedic soaps by Dr. Pranjal — Hiranya Tejas (Swarna Bhasma), Rupa Veda (Kesar & Chandan), Sama Prabha (Even Toner), Veda Clear (Anti-Acne), neem, coffee & D-tan soaps, anti hair fall oil & shampoo and festive gift hampers. Combo offers. Order on WhatsApp.";
+  "Handmade Ayurvedic soaps by Dr. Pranjal: Kesar Chandan, Swarna Bhasma, neem & more. Anti hair fall oil, gift hampers and combo offers. Order on WhatsApp.";
 
 export const metadata = {
   metadataBase: new URL(SITE.url),
@@ -48,8 +48,10 @@ export const metadata = {
     images: ["/og-image.jpg"],
   },
   other: { "geo.region": "IN-MH", "geo.placename": "Maharashtra, India" },
-  // Paste your Google Search Console code here after verifying the site:
-  // verification: { google: "xxxxxxxxxxxx" },
+  // Google Search Console: put the code in Vercel as NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION.trim() } }
+    : {}),
 };
 
 export const viewport = {

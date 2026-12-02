@@ -243,7 +243,7 @@ export default function AdminApp({ email }) {
               {state.setup.similar?.length > 0
                 ? <> · similar settings: {state.setup.similar.map((n) => <code key={n}>{JSON.stringify(n)}</code>)}</>
                 : <> · no similar settings found</>}
-              {state.setup.env !== "production" && state.setup.env !== "local" && <><br />You are on a <b>{state.setup.env}</b> address. Open the main address sasuz.vercel.app/admin instead.</>}
+              {state.setup.env !== "production" && state.setup.env !== "local" && <><br />You are on a <b>{state.setup.env}</b> address. Open the main address www.sasuz.in/admin instead.</>}
             </p>
           )}
         </div>

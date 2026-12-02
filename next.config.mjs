@@ -8,6 +8,15 @@ const nextConfig = {
     imageSizes: [48, 64, 96, 128, 200, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30, // optimised images cached for 30 days
   },
+  // one main address for Google: old Vercel address and sasuz.in (without www) go to www.sasuz.in
+  async redirects() {
+    return ["sasuz.vercel.app", "sasuz.in"].map((host) => ({
+      source: "/:path*",
+      has: [{ type: "host", value: host }],
+      destination: "https://www.sasuz.in/:path*",
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {

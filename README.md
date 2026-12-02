@@ -28,7 +28,7 @@ Easiest: **Vercel** (made by the Next.js team).
 1. Push this folder to a GitHub repository.
 2. Go to https://vercel.com → *Add New Project* → import the repository → *Deploy*.
 3. Add your own domain (e.g. sasuz.in) under *Settings → Domains*.
-4. In *Settings → Environment Variables* add `NEXT_PUBLIC_SITE_URL` = your live address (e.g. `https://sasuz.in`) so WhatsApp/Instagram link previews show the right image.
+4. In *Settings → Environment Variables* add `NEXT_PUBLIC_SITE_URL` = your live address (e.g. `https://www.sasuz.in`) so WhatsApp/Instagram link previews show the right image.
 
 ## Where to change things
 
@@ -59,7 +59,7 @@ https://github.com/prathameshgore18-cpu/Susuz-Soap-Website
 
 ## Admin panel
 
-Open **yourwebsite/admin** (for example `https://sasuz.vercel.app/admin`). There is no link to it on the website.
+Open **yourwebsite/admin** (for example `https://www.sasuz.in/admin`). There is no link to it on the website.
 
 **Who can log in:** sasuz1998@gmail.com and pranjalkale018@gmail.com, with the admin password.
 
