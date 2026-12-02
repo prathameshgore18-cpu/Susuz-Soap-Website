@@ -186,13 +186,13 @@
       "images": [
         "/images/products/neem-soap-v3.webp"
       ],
+      "ingredients": [
+        "Neem"
+      ],
       "benefits": [
         "Purifies skin",
         "Helps prevent breakouts",
         "Cleanses gently"
-      ],
-      "ingredients": [
-        "Neem"
       ],
       "howToUse": "Use daily on wet skin, lather and rinse.",
       "hidden": false
@@ -210,13 +210,13 @@
       "images": [
         "/images/products/coffee-soap-v2.webp"
       ],
+      "ingredients": [
+        "Coffee"
+      ],
       "benefits": [
         "Exfoliates gently",
         "Cleanses deeply",
         "Revives dull skin"
-      ],
-      "ingredients": [
-        "Coffee"
       ],
       "howToUse": "Massage gently on wet skin — great as a morning bath soap.",
       "hidden": false
@@ -234,13 +234,13 @@
       "images": [
         "/images/products/rose-soap-v2.webp"
       ],
+      "ingredients": [
+        "Rose"
+      ],
       "benefits": [
         "Moisturises skin",
         "Soothes skin",
         "Revives natural glow"
-      ],
-      "ingredients": [
-        "Rose"
       ],
       "howToUse": "Use daily on wet skin, lather and rinse.",
       "hidden": false
@@ -258,13 +258,13 @@
       "images": [
         "/images/products/aloe-vera-soap-v2.webp"
       ],
+      "ingredients": [
+        "Aloe Vera"
+      ],
       "benefits": [
         "Moisturises skin",
         "Soothes irritation",
         "Suitable for all skin types"
-      ],
-      "ingredients": [
-        "Aloe Vera"
       ],
       "howToUse": "Ideal for dry or sensitive skin. Use daily.",
       "hidden": false
@@ -282,17 +282,17 @@
       "images": [
         "/images/products/dtan-soap-v2.webp"
       ],
-      "benefits": [
-        "Cleanses deeply",
-        "Exfoliates gently",
-        "Helps remove tan",
-        "For brighter, even-toned skin"
-      ],
       "ingredients": [
         "Orange Peel",
         "Oats",
         "Honey",
         "Coffee"
+      ],
+      "benefits": [
+        "Cleanses deeply",
+        "Exfoliates gently",
+        "Helps remove tan",
+        "For brighter, even-toned skin"
       ],
       "howToUse": "Use after sun exposure and daily for even-looking skin.",
       "hidden": false
@@ -310,14 +310,14 @@
       "images": [
         "/images/products/menthol-soap-v2.webp"
       ],
+      "ingredients": [
+        "Menthol",
+        "Mint"
+      ],
       "benefits": [
         "Refreshes",
         "Cools",
         "Cleanses"
-      ],
-      "ingredients": [
-        "Menthol",
-        "Mint"
       ],
       "howToUse": "Perfect for hot summer days and after workouts.",
       "hidden": false
@@ -335,13 +335,13 @@
       "images": [
         "/images/products/multani-soap-v2.webp"
       ],
+      "ingredients": [
+        "Multani Mitti"
+      ],
       "benefits": [
         "Absorbs excess oil",
         "Deep cleanses",
         "Refines skin texture"
-      ],
-      "ingredients": [
-        "Multani Mitti"
       ],
       "howToUse": "Use daily on wet skin, lather and rinse. Great for oily skin.",
       "hidden": false
@@ -357,12 +357,12 @@
       "price": 99,
       "size": "Bar",
       "images": [],
+      "ingredients": [
+        "Traditional ubtan blend"
+      ],
       "benefits": [
         "Traditional abhyanga-snan ritual",
         "Fresh, bright-looking skin"
-      ],
-      "ingredients": [
-        "Traditional ubtan blend"
       ],
       "howToUse": "Use like a regular soap — lovely for the Diwali first bath.",
       "hidden": false
@@ -413,8 +413,8 @@
       "price": 280,
       "size": "120 ml",
       "images": [
-        "/images/products/shampoo.webp",
-        "/images/gallery/shampoo-label.webp"
+        "/images/uploads/anti-hair-fall-shampoo-mx5ny99k47.jpg",
+        "/images/uploads/anti-hair-fall-shampoo-mx5nzjhr34.jpg"
       ],
       "ingredients": [
         "Triphala",
@@ -443,8 +443,8 @@
       "price": 159,
       "size": "120 ml",
       "images": [
-        "/images/products/neem-facewash.webp",
-        "/images/gallery/neem-facewash-label.webp"
+        "/images/uploads/neem-face-wash-mx5o0cbp14.jpg",
+        "/images/uploads/neem-face-wash-mx5o0plx17.jpg"
       ],
       "ingredients": [
         "Neem extract",
@@ -499,12 +499,12 @@
       "price": 99,
       "size": "Tin",
       "images": [],
+      "ingredients": [
+        "Natural butters & oils"
+      ],
       "benefits": [
         "Keeps lips soft",
         "Light lychee flavour"
-      ],
-      "ingredients": [
-        "Natural butters & oils"
       ],
       "howToUse": "Apply on lips whenever they feel dry.",
       "hidden": false
@@ -520,12 +520,12 @@
       "price": 89,
       "size": "Stick",
       "images": [],
+      "ingredients": [
+        "Natural butters & oils"
+      ],
       "benefits": [
         "Keeps lips soft",
         "Pocket-friendly stick"
-      ],
-      "ingredients": [
-        "Natural butters & oils"
       ],
       "howToUse": "Swipe on lips whenever they feel dry.",
       "hidden": false
@@ -541,13 +541,15 @@
       "price": 649,
       "size": "Gift box",
       "badge": "Gift ready",
-      "images": [],
+      "images": [
+        "/images/uploads/luxurious-festive-hamper-mx5o1w8483.jpg"
+      ],
+      "ingredients": [],
       "benefits": [
         "Traditional Ayurvedic care",
         "Premium handcrafted products",
         "Beautifully curated & gift-wrapped"
       ],
-      "ingredients": [],
       "howToUse": "Arrives gift-wrapped. Add a personal note at checkout.",
       "hidden": false
     }
