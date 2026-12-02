@@ -413,8 +413,8 @@
       "price": 280,
       "size": "120 ml",
       "images": [
-        "/images/products/shampoo.webp",
-        "/images/gallery/shampoo-label.webp"
+        "/images/uploads/anti-hair-fall-shampoo-mx5ny99k47.jpg",
+        "/images/uploads/anti-hair-fall-shampoo-mx5nzjhr34.jpg"
       ],
       "ingredients": [
         "Triphala",
@@ -443,8 +443,8 @@
       "price": 159,
       "size": "120 ml",
       "images": [
-        "/images/products/neem-facewash.webp",
-        "/images/gallery/neem-facewash-label.webp"
+        "/images/uploads/neem-face-wash-mx5o0cbp14.jpg",
+        "/images/uploads/neem-face-wash-mx5o0plx17.jpg"
       ],
       "ingredients": [
         "Neem extract",
@@ -541,7 +541,9 @@
       "price": 649,
       "size": "Gift box",
       "badge": "Gift ready",
-      "images": [],
+      "images": [
+        "/images/uploads/luxurious-festive-hamper-mx5o1w8483.jpg"
+      ],
       "ingredients": [],
       "benefits": [
         "Traditional Ayurvedic care",
