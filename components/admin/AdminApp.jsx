@@ -4,11 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import AddProductForm from "./AddProductForm";
 import VisitorsTab from "./VisitorsTab";
+import OrdersTab from "./OrdersTab";
+import { clearDraft, loadDraft, loadUi, saveDraft, saveUi } from "./persist";
 import { ADMIN_DEVICE_KEY } from "@/lib/analytics";
 import { CATEGORIES, CAT_NAME, ChipInput, THEMES, Thumb, ThumbCtx, rupee, slug } from "./shared";
 
 const MAX_PENDING_BYTES = 3.5 * 1024 * 1024;
 const lines = (arr) => (arr || []).join("\n");
+const TABS = ["products", "orders", "combos", "banners", "visitors"];
+const timeAgo = (ms) => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(ms).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); };
 const toList = (txt) => String(txt || "").split("\n").map((s) => s.trim()).filter(Boolean);
 
 /* Resize + compress a photo in the browser before upload */
@@ -50,38 +54,117 @@ export default function AdminApp({ email }) {
   const [pending, setPending] = useState({}); // "/images/uploads/x.webp" -> { base64, dataUrl, bytes, ext }
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null); // { type: ok|error|info, text }
-  const [tab, setTab] = useState("products");
+  // where you were last time (read only in the browser; the first screen is "Loading…" either way)
+  const [ui0] = useState(() => (typeof window === "undefined" ? {} : loadUi()));
+  const [tab, setTab] = useState(() => {
+    const h = typeof window === "undefined" ? "" : window.location.hash.slice(1);
+    return TABS.includes(h) ? h : TABS.includes(ui0.tab) ? ui0.tab : "products";
+  });
   const [editId, setEditId] = useState(null);
-  const [search, setSearch] = useState("");
-  const [catFilter, setCatFilter] = useState("all");
+  const [search, setSearch] = useState(ui0.search || "");
+  const [catFilter, setCatFilter] = useState(ui0.catFilter || "all");
+  const [restored, setRestored] = useState(null); // older unsaved draft waiting for a decision
+  const [online, setOnline] = useState(true);
+  const persisted = useRef(true);
+  const firstLoad = useRef(true);
+  const catalogRef = useRef(null);
+  catalogRef.current = catalog;
   const [adding, setAdding] = useState(false);
   const [flashId, setFlashId] = useState(null);
 
-  const load = useCallback(async () => {
-    setState({ loading: true });
+  const load = useCallback(async ({ keepDraft = true } = {}) => {
+    setState((s) => ({ ...s, loading: true, error: null }));
     try {
       const res = await fetch("/api/admin/catalog", { cache: "no-store" });
       if (res.status === 401) { window.location.href = "/admin/login"; return; }
       const data = await res.json();
       if (!data.ok) throw new Error(data.error);
-      setCatalog(data.catalog);
-      setPending({});
-      setDirty(false);
+      const draft = keepDraft ? await loadDraft() : null;
+      setRestored(null);
+      if (draft?.catalog && draft.baseVersion === data.version) {
+        // unsaved work from before the reload: bring it straight back
+        setCatalog(draft.catalog);
+        setPending(draft.pending || {});
+        setDirty(true);
+        setNotice({ type: "info", text: `Your unsaved changes (${timeAgo(draft.savedAt)}) are still here. Press “Save & publish” to put them live.` });
+      } else {
+        setCatalog(data.catalog);
+        setPending({});
+        setDirty(false);
+        if (draft?.catalog) setRestored(draft); // website changed since then: ask first
+      }
       setState({ loading: false, version: data.version, mode: data.mode, repo: data.repo, branch: data.branch, setup: data.setup });
+      if (firstLoad.current) {
+        firstLoad.current = false;
+        const cat = draft?.baseVersion === data.version ? draft.catalog : data.catalog;
+        if (ui0.editId && cat.products.some((p) => p.id === ui0.editId)) setEditId(ui0.editId);
+        // go back to where you were — unless there's a question about older changes at the top
+        const askFirst = draft?.catalog && draft.baseVersion !== data.version;
+        requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, askFirst ? 0 : ui0.scrollY || 0)));
+      }
     } catch (e) {
-      setState({ loading: false, error: e.message || "Could not load products." });
+      const offline = typeof navigator !== "undefined" && !navigator.onLine;
+      setState((s) => ({ ...s, loading: false, error: offline ? "You're offline. The admin panel will load again as soon as the internet is back." : e.message || "Could not load products." }));
     }
-  }, []);
+  }, [ui0]);
 
   useEffect(() => { load(); }, [load]);
   // the owners' own devices are not counted in visitor stats
   useEffect(() => { try { if (localStorage.getItem(ADMIN_DEVICE_KEY) === null) localStorage.setItem(ADMIN_DEVICE_KEY, "1"); } catch {} }, []);
 
+  // keep unsaved work on this device (survives reloads, closed tabs and network drops)
   useEffect(() => {
-    const warn = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } };
+    if (state.loading || !catalog) return;
+    if (!dirty) {
+      persisted.current = true;
+      if (!restored) clearDraft();
+      return;
+    }
+    persisted.current = false;
+    const t = setTimeout(async () => {
+      const unsaved = Object.fromEntries(Object.entries(pending).filter(([, f]) => !f.saved && f.base64));
+      persisted.current = await saveDraft({ catalog, pending: unsaved, baseVersion: state.version, savedAt: Date.now() });
+    }, 250);
+    return () => clearTimeout(t);
+  }, [catalog, pending, dirty, state.version, state.loading, restored]);
+
+  // only warn before leaving if the changes could not be kept on this device
+  useEffect(() => {
+    const warn = (e) => { if (dirty && !persisted.current) { e.preventDefault(); e.returnValue = ""; } };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+
+  // remember where you are
+  useEffect(() => {
+    saveUi({ tab, search, catFilter, editId });
+    if (window.location.hash.slice(1) !== tab) window.history.replaceState(null, "", `#${tab}`);
+  }, [tab, search, catFilter, editId]);
+  useEffect(() => {
+    let t;
+    const onScroll = () => { clearTimeout(t); t = setTimeout(() => saveUi({ scrollY: Math.round(window.scrollY) }), 200); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { clearTimeout(t); window.removeEventListener("scroll", onScroll); };
+  }, []);
+
+  // network drops: show it, and load again by itself when the internet is back
+  useEffect(() => {
+    const up = () => { setOnline(true); if (!catalogRef.current) load(); };
+    const down = () => setOnline(false);
+    setOnline(navigator.onLine);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => { window.removeEventListener("online", up); window.removeEventListener("offline", down); };
+  }, [load]);
+
+  const bringBack = () => {
+    setCatalog(restored.catalog);
+    setPending(restored.pending || {});
+    setDirty(true);
+    setRestored(null);
+    setNotice({ type: "info", text: "Your earlier changes are back. Check them, then press “Save & publish” (this replaces the newer version)." });
+  };
+  const throwAway = () => { clearDraft(); setRestored(null); };
 
   const update = (fn) => {
     setCatalog((c) => fn(structuredClone(c)));
@@ -147,7 +230,9 @@ export default function AdminApp({ email }) {
         });
       }
     } catch {
-      setNotice({ type: "error", text: "Could not save. Check your internet and try again." });
+      setNotice({ type: "error", text: navigator.onLine === false
+        ? "You're offline, so nothing was saved yet. Your changes are kept on this device — press “Save & publish” again when the internet is back."
+        : "Could not save. Check your internet and try again. Your changes are kept on this device." });
     }
     setSaving(false);
   };
@@ -206,13 +291,14 @@ export default function AdminApp({ email }) {
     return c;
   });
 
-  if (state.loading) return <div className="adm-center">Loading products…</div>;
-  if (state.error) return (
+  if (!catalog && state.error) return (
     <div className="adm-center">
       <p className="adm-error">{state.error}</p>
-      <button className="adm-btn" onClick={load}>Try again</button>
+      <p className="adm-muted">Any unsaved changes are kept on this device.</p>
+      <button className="adm-btn" onClick={() => load()}>Try again</button>
     </div>
   );
+  if (!catalog) return <div className="adm-center">Loading products…</div>;
 
   const editing = products.find((p) => p.id === editId);
 
@@ -230,6 +316,19 @@ export default function AdminApp({ email }) {
         </div>
       </header>
 
+      {!online && (
+        <div className="adm-banner adm-banner--warn">You're offline. Keep working — your changes are kept on this device. Press “Save & publish” when the internet is back.</div>
+      )}
+      {state.error && catalog && <div className="adm-banner adm-banner--warn">{state.error} <button className="adm-link" onClick={() => load()}>Try again</button></div>}
+      {restored && (
+        <div className="adm-banner adm-banner--warn adm-restore">
+          <span>You have unsaved changes from <b>{timeAgo(restored.savedAt)}</b>, but the website was updated after that (maybe by the other admin).</span>
+          <span className="adm-restore__btns">
+            <button className="adm-btn adm-btn--sm" onClick={bringBack}>Bring back my changes</button>
+            <button className="adm-btn adm-btn--sm adm-btn--ghost" onClick={throwAway}>Throw them away</button>
+          </span>
+        </div>
+      )}
       {state.mode === "readonly" && (
         <div className="adm-banner adm-banner--stop">
           <b>Saving is switched off on the live website.</b> You can try changes here, but they will NOT appear on the website
@@ -255,7 +354,7 @@ export default function AdminApp({ email }) {
       {state.mode === "local" && <div className="adm-banner">Local mode — changes are saved to the files on this computer. Run <b>push-to-github.bat</b> to publish them.</div>}
 
       <nav className="adm-tabs">
-        {[["products", `Products (${products.length})`], ["combos", "Combo offers"], ["banners", "Combo banners"], ["visitors", "Visitors"]].map(([k, label]) => (
+        {[["products", `Products (${products.length})`], ["orders", "Orders & sales"], ["combos", "Combo offers"], ["banners", "Combo banners"], ["visitors", "Visitors"]].map(([k, label]) => (
           <button key={k} className={tab === k ? "is-on" : ""} onClick={() => setTab(k)}>{label}</button>
         ))}
       </nav>
@@ -303,6 +402,7 @@ export default function AdminApp({ email }) {
 
         {tab === "combos" && <CombosEditor catalog={catalog} update={update} addPhoto={addPhoto} />}
         {tab === "banners" && <BannersEditor catalog={catalog} update={update} addPhoto={addPhoto} />}
+        {tab === "orders" && <OrdersTab products={products} />}
         {tab === "visitors" && <VisitorsTab products={products} />}
       </main>
 
@@ -329,11 +429,11 @@ export default function AdminApp({ email }) {
         />
       )}
 
-      <footer className={`adm-save ${dirty ? "is-dirty" : ""}`} hidden={tab === "visitors" && !dirty && !saving}>
+      <footer className={`adm-save ${dirty ? "is-dirty" : ""}`} hidden={(tab === "visitors" || tab === "orders") && !dirty && !saving}>
         <div className="adm-save__msg">
           {notice ? (
             <span className={`adm-note adm-note--${notice.type}`}>
-              {notice.text} {notice.conflict && <button className="adm-link" onClick={load}>Reload</button>}
+              {notice.text} {notice.conflict && <button className="adm-link" onClick={() => load()}>Reload</button>}
             </span>
           ) : dirty && state.mode === "readonly" ? (
             <span className="adm-note adm-note--error">Not saved — saving is switched off on the live website (see the red box at the top)</span>
@@ -344,7 +444,7 @@ export default function AdminApp({ email }) {
           )}
         </div>
         <div className="adm-save__btns">
-          {dirty && <button className="adm-btn adm-btn--ghost" onClick={() => confirm("Discard all unsaved changes?") && load()}>Discard</button>}
+          {dirty && <button className="adm-btn adm-btn--ghost" onClick={() => { if (confirm("Discard all unsaved changes?")) clearDraft().then(() => load({ keepDraft: false })); }}>Discard</button>}
           <button className="adm-btn adm-btn--primary" disabled={!dirty || saving || state.mode === "readonly"} onClick={save}>
             {saving ? "Saving…" : "Save & publish"}
           </button>

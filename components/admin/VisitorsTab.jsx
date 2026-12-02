@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ADMIN_DEVICE_KEY } from "@/lib/analytics";
+import { loadUi, saveUi } from "./persist";
 
 const RANGES = [[1, "Today"], [7, "7 days"], [30, "30 days"], [90, "90 days"]];
 const num = (n) => Math.round(n || 0).toLocaleString("en-IN");
@@ -139,7 +140,7 @@ function Setup() {
 }
 
 export default function VisitorsTab({ products }) {
-  const [days, setDays] = useState(7);
+  const [days, setDays] = useState(() => ([1, 7, 30, 90].includes(loadUi().vdays) ? loadUi().vdays : 7));
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(true);
@@ -161,7 +162,7 @@ export default function VisitorsTab({ products }) {
     setLoading(false);
   }, []);
 
-  useEffect(() => { load(days); }, [days, load]);
+  useEffect(() => { load(days); saveUi({ vdays: days }); }, [days, load]);
   useEffect(() => {
     try { setExcluded(localStorage.getItem(ADMIN_DEVICE_KEY) === "1"); } catch {}
   }, []);
