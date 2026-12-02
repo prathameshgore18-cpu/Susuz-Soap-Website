@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import AddProductForm from "./AddProductForm";
+import VisitorsTab from "./VisitorsTab";
+import { ADMIN_DEVICE_KEY } from "@/lib/analytics";
 import { CATEGORIES, CAT_NAME, ChipInput, THEMES, Thumb, ThumbCtx, rupee, slug } from "./shared";
 
 const MAX_PENDING_BYTES = 3.5 * 1024 * 1024;
@@ -72,6 +74,8 @@ export default function AdminApp({ email }) {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  // the owners' own devices are not counted in visitor stats
+  useEffect(() => { try { if (localStorage.getItem(ADMIN_DEVICE_KEY) === null) localStorage.setItem(ADMIN_DEVICE_KEY, "1"); } catch {} }, []);
 
   useEffect(() => {
     const warn = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } };
@@ -251,7 +255,7 @@ export default function AdminApp({ email }) {
       {state.mode === "local" && <div className="adm-banner">Local mode — changes are saved to the files on this computer. Run <b>push-to-github.bat</b> to publish them.</div>}
 
       <nav className="adm-tabs">
-        {[["products", `Products (${products.length})`], ["combos", "Combo offers"], ["banners", "Combo banners"]].map(([k, label]) => (
+        {[["products", `Products (${products.length})`], ["combos", "Combo offers"], ["banners", "Combo banners"], ["visitors", "Visitors"]].map(([k, label]) => (
           <button key={k} className={tab === k ? "is-on" : ""} onClick={() => setTab(k)}>{label}</button>
         ))}
       </nav>
@@ -299,6 +303,7 @@ export default function AdminApp({ email }) {
 
         {tab === "combos" && <CombosEditor catalog={catalog} update={update} addPhoto={addPhoto} />}
         {tab === "banners" && <BannersEditor catalog={catalog} update={update} addPhoto={addPhoto} />}
+        {tab === "visitors" && <VisitorsTab products={products} />}
       </main>
 
       {adding && (
@@ -324,7 +329,7 @@ export default function AdminApp({ email }) {
         />
       )}
 
-      <footer className={`adm-save ${dirty ? "is-dirty" : ""}`}>
+      <footer className={`adm-save ${dirty ? "is-dirty" : ""}`} hidden={tab === "visitors" && !dirty && !saving}>
         <div className="adm-save__msg">
           {notice ? (
             <span className={`adm-note adm-note--${notice.type}`}>

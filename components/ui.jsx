@@ -63,7 +63,7 @@ export function BuyNow({ p, qty = 1, className = "wa-link" }) {
     "Delivery address & pincode:",
   ].join("\n");
   return (
-    <a className={className} href={waLink(text)} target="_blank" rel="noopener noreferrer">
+    <a className={className} href={waLink(text)} target="_blank" rel="noopener noreferrer" data-order-value={p.price * qty} data-order-items={qty} data-order-via="buy-now">
       <WaIcon size={16} /> Buy now on WhatsApp
     </a>
   );

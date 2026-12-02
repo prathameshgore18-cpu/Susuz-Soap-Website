@@ -127,6 +127,9 @@ export default function Hampers() {
               <a
                 className={`btn btn--wa btn--block ${itemsCount ? "" : "is-disabled"}`}
                 href={itemsCount ? waLink(message) : undefined}
+                data-order-value={itemsCount ? perBox * boxes : undefined}
+                data-order-items={itemsCount * boxes}
+                data-order-via="hamper"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-disabled={!itemsCount}

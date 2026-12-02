@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { byId } from "@/lib/data";
 import { priceCart } from "@/lib/offers";
+import { track } from "@/lib/analytics";
 
 const CartContext = createContext(null);
 const KEY = "sasuz-cart-v2";
@@ -40,6 +41,7 @@ export function CartProvider({ children }) {
   const add = useCallback((id, qty = 1, { silent = false } = {}) => {
     setItems((cur) => ({ ...cur, [id]: Math.min(50, (cur[id] || 0) + qty) }));
     setBump((b) => b + 1);
+    track("cart", { id, q: qty });
     if (!silent) toast(`${byId[id].name} added to cart`);
   }, [toast]);
 
@@ -56,6 +58,9 @@ export function CartProvider({ children }) {
   const clear = useCallback(() => setItems({}), []);
 
   const totals = useMemo(() => priceCart(items), [items]);
+
+  // count product views (quick view opened)
+  useEffect(() => { if (quickView) track("product", { id: quickView }); }, [quickView]);
 
   const value = {
     items, add, setQty, remove, clear, totals,

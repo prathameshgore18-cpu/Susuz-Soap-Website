@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { byId, COMBO_SOAPS, SITE, comboSummary } from "@/lib/data";
 import { nextLuxuryOffer } from "@/lib/offers";
 import { money, waLink } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 import { useCart } from "./CartProvider";
 import { Qty, WaIcon } from "./ui";
 import ProductImage from "./ProductImage";
@@ -105,6 +106,7 @@ export default function CartDrawer() {
     setOrderId(id);
     try { localStorage.setItem(DETAILS_KEY, JSON.stringify({ ...form, note: "" })); } catch {}
     const url = waLink(buildMessage(id));
+    track("order", { val: Math.round(totals.total), n: Object.values(items).reduce((a, b) => a + b, 0), via: "cart" });
     const w = window.open(url, "_blank");
     if (w) w.opener = null;
     else window.location.href = url;

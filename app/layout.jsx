@@ -1,6 +1,7 @@
 import { Cormorant_Garamond, Jost, Tiro_Devanagari_Marathi } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
+import Analytics from "@/components/Analytics";
 import { SITE } from "@/lib/data";
 
 const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
@@ -65,6 +66,7 @@ export default function RootLayout({ children }) {
     <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${deva.variable}`}>
       <body>
         <CartProvider>{children}</CartProvider>
+        <Analytics />
       </body>
     </html>
   );
